@@ -21,25 +21,35 @@
 
 {{ partial "toc.html" . }}
 
+{{/* Punto de extensión del sitio (vacío en el theme): lo que tenga que ir entre
+     la cabecera y el texto -- p. ej. la ficha de una reseña. Ver README.md. */}}
+{{ partial "hooks/post-before-content.html" . }}
+
 <div class="post__content">
 {{ .Content }}
 </div>
 
-{{ with .Params.categories }}
-<ul class="post__tags post__categories">
-{{ range . }}<li><a href="{{ "/categories/" | relLangURL }}{{ . | urlize }}/">{{ . }}</a></li>{{ end }}
+{{/* Las URL de los términos salen de .GetTerms (ver partials/term-links.html):
+     armadas a mano con `urlize` podían dar 404 ("novel·la"). Nombres accesibles
+     para las dos listas (aria-label): sin ellos, el lector de pantalla anuncia
+     dos "lista" seguidas sin decir cuál es cuál. */}}
+{{ if .GetTerms "categories" }}
+<ul class="post__tags post__categories" aria-label="{{ i18n "categoriesList" }}">
+{{ partial "term-links.html" (dict "page" . "taxonomy" "categories") }}
 </ul>
 {{ end }}
 
-{{ with .Params.tags }}
-<ul class="post__tags">
-{{ range . }}<li><a href="{{ "/tags/" | relLangURL }}{{ . | urlize }}/">#{{ . }}</a></li>{{ end }}
+{{ if .GetTerms "tags" }}
+<ul class="post__tags" aria-label="{{ i18n "tagsList" }}">
+{{ partial "term-links.html" (dict "page" . "taxonomy" "tags" "prefix" "#") }}
 </ul>
 {{ end }}
 
-{{ with .Params.authors }}
+{{ with .GetTerms "authors" }}
+{{ $names := $.Params.authors }}
+{{ $sameLen := and (reflect.IsSlice $names) (eq (len $names) (len .)) }}
 <p class="post__authors">{{ i18n "byAuthor" }}
-{{ range $i, $a := . }}{{ if $i }}, {{ end }}<a href="{{ "/authors/" | relLangURL }}{{ $a | urlize }}/">{{ $a }}</a>{{ end }}
+{{ range $i, $a := . }}{{ if $i }}, {{ end }}<a href="{{ $a.RelPermalink }}">{{ if $sameLen }}{{ index $names $i }}{{ else }}{{ $a.LinkTitle }}{{ end }}</a>{{ end }}
 </p>
 {{ end }}
 

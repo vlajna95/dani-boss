@@ -1,5 +1,7 @@
 mainNav = "Menú principal"
 categoriesMenu = "Categories"
+categoriesList = "Categories"
+tagsList = "Etiquetes"
 languageSwitcher = "Canviar d'idioma"
 notTranslated = "no traduït"
 breadcrumbsNav = "Camí de navegació"

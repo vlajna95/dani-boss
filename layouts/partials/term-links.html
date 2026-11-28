@@ -1,0 +1,18 @@
+{{- /* Los <li> de una lista de términos de taxonomía de un artículo (categorías,
+       etiquetas...). Recibe: page, taxonomy ("tags"), prefix ("#" o "").
+
+       La URL sale siempre de .GetTerms, nunca armada a mano con `urlize`: Hugo
+       normaliza el nombre del término de otra manera (p. ej. quita el punto volado
+       de "novel·la", que `urlize` conserva), así que un enlace armado a mano podía
+       dar 404. El texto visible, en cambio, es el del frontmatter tal cual: el
+       .LinkTitle de un término sin _index.md propio lleva mayúscula en cada palabra
+       ("Vall D'Albaida"). .GetTerms devuelve los términos en el mismo orden que el
+       frontmatter; si por lo que sea las dos listas no coinciden en largo
+       (términos repetidos), se usa el .LinkTitle para no emparejar mal. */ -}}
+{{- $names := index .page.Params .taxonomy -}}
+{{- $terms := .page.GetTerms .taxonomy -}}
+{{- $sameLen := and (reflect.IsSlice $names) (eq (len $names) (len $terms)) -}}
+{{- $prefix := .prefix | default "" -}}
+{{- range $i, $t := $terms -}}
+<li><a href="{{ $t.RelPermalink }}">{{ $prefix }}{{ if $sameLen }}{{ index $names $i }}{{ else }}{{ $t.LinkTitle }}{{ end }}</a></li>
+{{- end -}}

@@ -1,5 +1,5 @@
-// Punto de entrada. Compilado por Hugo (Dart Sass embebido en Hugo Extended) vía
-// css.Sass en layouts/partials/head.html -- ver README_CSS.md para el detalle
+// Punto de entrada. Compilado por Hugo con Dart Sass (el binario `sass` en el PATH,
+// ver README.md) vía css.Sass en layouts/partials/head.html -- ver README_CSS.md para el detalle
 // completo de cómo funciona el pipeline y cómo agregar un partial nuevo.
 @use "base";
 @use "shortcodes";
@@ -7,3 +7,5 @@
 @use "lists";
 @use "media";
 @use "syntax";
+// El último a propósito: los estilos propios de un sitio (vacío en el theme).
+@use "custom";

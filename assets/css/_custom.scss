@@ -1,0 +1,5 @@
+// Estilos propios del sitio, vacío en el theme a propósito. Un sitio que necesite
+// reglas que no sean de color (eso va en _palette.scss) crea su propio
+// assets/css/_custom.scss: Hugo lo encuentra antes que este, igual que la paleta.
+// Se carga el último (ver main.scss), así que sus reglas ganan a las del theme
+// con la misma especificidad. Puede usar `@use "tokens" as *;` para los mixins.

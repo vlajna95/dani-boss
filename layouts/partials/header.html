@@ -26,6 +26,18 @@
         <li{{ if or (eq $.RelPermalink .RelPermalink) ($.IsDescendant .) }} class="is-active"{{ end }}><a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ else if $.IsDescendant . }} aria-current="true"{{ end }}>{{ .Title }}</a></li>
         {{ end }}
 
+        {{/* Enlaces extra del menú `main` de hugo.toml ([[menus.main]]), opcionales:
+             para lo que no es una sección -- una página suelta ("Sobre mí") o el
+             índice de una taxonomía ("Etiquetas"). Van después de las secciones y
+             por `weight`. Con `pageRef` (y no `url`) la dirección sale bien
+             también cuando el sitio vive en una subcarpeta. Un sitio sin menú no
+             cambia en nada. */}}
+        {{ range .Site.Menus.main.ByWeight }}
+        {{ $here := and .Page (eq $.RelPermalink .Page.RelPermalink) }}
+        {{ $inside := and .Page (not $here) (not .Page.IsHome) ($.IsDescendant .Page) }}
+        <li{{ if or $here $inside }} class="is-active"{{ end }}><a href="{{ .URL }}"{{ if $here }} aria-current="page"{{ else if $inside }} aria-current="true"{{ end }}>{{ .Name }}</a></li>
+        {{ end }}
+
         {{/* Submenú desplegable con todos los términos de la taxonomía
              `categories` del sitio (en el idioma actual), ordenados
              alfabéticamente por título. Patrón "disclosure navigation menu"
@@ -80,6 +92,11 @@
           </ul>
         </li>
         {{ end }}
+
+        {{/* Enlace al canal RSS de la página, opcional: `navRSS = true` en [params]. */}}
+        {{ if .Site.Params.navRSS }}{{ with .Site.Home.OutputFormats.Get "rss" }}
+        <li><a href="{{ .RelPermalink }}" type="application/rss+xml">RSS</a></li>
+        {{ end }}{{ end }}
       </ul>
     </nav>
 

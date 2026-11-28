@@ -46,6 +46,7 @@
 <h2 class="post-list__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
 {{ if .Description }}<p>{{ .Description }}</p>{{ end }}
 {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>{{ end }}
+{{ partial "hooks/post-list-meta.html" . }}
 </li>
 {{ end }}
 </ul>

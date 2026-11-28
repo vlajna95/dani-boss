@@ -1,5 +1,7 @@
 mainNav = "Glavni meni"
 categoriesMenu = "Kategorije"
+categoriesList = "Kategorije"
+tagsList = "Oznake"
 languageSwitcher = "Promeni jezik"
 notTranslated = "nije prevedeno"
 breadcrumbsNav = "Navigaciona putanja"

@@ -1,5 +1,7 @@
 mainNav = "Main menu"
 categoriesMenu = "Categories"
+categoriesList = "Categories"
+tagsList = "Tags"
 languageSwitcher = "Change language"
 notTranslated = "not translated"
 breadcrumbsNav = "Breadcrumbs"
