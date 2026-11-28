@@ -14,7 +14,7 @@ WCAG 2.2 AAA.
 - Hugo **extended** (probado con 0.165.0).
 - **Dart Sass** en el `PATH` (`sass --version`): `layouts/partials/head.html`
   compila `assets/css/main.scss` con `transpiler = "dartsass"`, que Hugo no trae
-  incorporado. En Windows: `choco install sass` o `winget install DartSass`; en
+  incorporado. En Windows: `choco install sass`; en
   GitHub Actions: `sudo snap install dart-sass`.
 
 ## Cómo lo usa un sitio
