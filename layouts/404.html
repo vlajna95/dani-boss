@@ -1,0 +1,11 @@
+{{ define "main" }}
+{{/* Página de error 404. GitHub Pages y la mayoría de servidores la sirven sola
+     si está en la raíz (public/404.html); con un servidor propio hay que
+     configurarlo (p. ej. `ErrorDocument 404 /404.html` en Apache). Los textos,
+     en i18n (`pageNotFound`, `pageNotFoundText`, `backToHome`). */}}
+<section class="not-found">
+<h1>{{ i18n "pageNotFound" }}</h1>
+<p>{{ i18n "pageNotFoundText" }}</p>
+<p><a href="{{ .Site.Home.RelPermalink }}">{{ i18n "backToHome" }}</a></p>
+</section>
+{{ end }}

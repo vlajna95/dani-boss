@@ -1,5 +1,9 @@
-{{ $url := .Permalink | urlize }}
-{{ $title := .Title | urlquery }}
+{{/* Sin `urlize` ni `urlquery`: dentro de un href, Go ya codifica solo lo que va
+     en la parte de la consulta (después del "?"). Codificarlo antes lo hacía dos
+     veces ("Ressenya%253A") y `urlize` además convertía la dirección en un slug
+     ("https%2f%2f..."), así que el texto compartido llegaba roto. */}}
+{{ $url := .Permalink }}
+{{ $title := .Title }}
 {{/* Grupo con nombre y no <nav>: los enlaces llevan a servicios de fuera, no
      por el sitio, así que no van en la lista de regiones de navegación del
      lector de pantalla. El texto visible "Compartir:" da nombre al grupo. */}}

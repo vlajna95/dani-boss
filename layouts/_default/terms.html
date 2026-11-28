@@ -1,7 +1,11 @@
 {{ define "main" }}
 <section class="tag-cloud">
 <h1>{{ .Title }}</h1>
-{{ $terms := .Data.Terms.ByCount.Reverse }}
+{{ with .Content }}<div class="section-list__intro">{{ . }}</div>{{ end }}
+{{/* Por orden alfabético (según el idioma): el tamaño de letra ya dice cuántos
+     artículos tiene cada término. Antes era .ByCount.Reverse, y como .ByCount ya
+     ordena de más a menos, los más usados quedaban al final. */}}
+{{ $terms := .Data.Terms.Alphabetical }}
 {{ $max := 1 }}
 {{ range $terms }}{{ if gt .Count $max }}{{ $max = .Count }}{{ end }}{{ end }}
 <ul class="tag-cloud__list">
