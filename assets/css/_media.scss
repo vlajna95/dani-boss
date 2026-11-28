@@ -1,0 +1,181 @@
+@use "tokens" as *;
+
+// Audio y contenido incrustado: el shortcode `song` (Able Player + MP3/VTT), el
+// shortcode `spotify` y el placeholder que muestran los dos cuando todavía no
+// tienen con qué renderizar.
+
+// --- song (Able Player) ---
+//
+// Able Player trae su propia hoja de estilos (vendorizada en
+// assets/vendor/ableplayer/ableplayer.min.css, cargada solo en las páginas que
+// usan `song` -- ver layouts/_default/baseof.html). Esa hoja está construida, por
+// suerte, sobre custom properties propias (~68 variables `--able-*`), así que NO
+// hace falta pelear regla por regla con ella: alcanza con redefinir esas
+// variables y el reproductor entero se pinta con la paleta del sitio. Es el mismo
+// principio que usa el kit para todo lo demás (ver _palette.scss), solo que del
+// lado de Able Player.
+//
+// Por qué hace falta forzar la especificidad: Able Player declara sus `--able-*`
+// sobre `.able-wrapper` y `.able-transcript-area` -- un solo punto de
+// especificidad -- y su hoja se carga DESPUÉS de main.css (al final del <body>,
+// porque hasta que no se renderiza el contenido no se sabe si la página usa el
+// shortcode). A igual especificidad ganaría la de ellos por orden, así que las
+// redefiniciones van anidadas bajo `.song`, que suma una clase más y gana
+// siempre, sin importar el orden de carga.
+//
+// Lo que NO se toca: el diálogo de preferencias (`.able-modal-dialog`) se cuelga
+// del <body>, fuera de `.song`, así que conserva su aspecto claro original. Es
+// coherente consigo mismo y legible, y dejarlo afuera evita reescribir a ciegas
+// un diálogo que casi nunca se abre.
+.song {
+  @include card;
+
+  .able-wrapper,
+  .able-transcript-area {
+    --able-color: var(--fg);
+    --able-control-color: var(--fg);
+    --able-control-label-color: var(--fg);
+    --able-controller-background: var(--card-bg);
+
+    // La barra de progreso es lo único que se lleva el color de marca: el resto
+    // del reproductor queda en tonos neutros de la paleta para no competir con
+    // el texto del artículo.
+    --able-seekbar-background: var(--bg);
+    --able-seekbar-border: var(--border);
+    --able-seekbar-loaded: var(--border);
+    --able-seekbar-played: var(--accent);
+    --able-seekbar-head: var(--accent);
+
+    --able-volume-background: var(--bg);
+    --able-volume-outline: var(--border);
+
+    --able-statusbar-background: var(--bg);
+    --able-statusbar-color: var(--muted);
+    // El "|" entre tiempo y estado: el gris de fábrica da 5.6:1, bajo el 7:1 AAA.
+    --able-separator-color: var(--muted);
+
+    // Menús desplegables del reproductor (velocidad, subtítulos, capítulos).
+    --able-menu-background: var(--card-bg);
+    --able-menu-color: var(--fg);
+    --able-menu-border: var(--border);
+    --able-menu-outline: var(--border);
+    --able-menu-focus-background: var(--accent);
+    --able-menu-focus-color: var(--bg);
+
+    --able-tooltip-background: var(--card-bg);
+    --able-tooltip-color: var(--fg);
+    --able-tooltip-border: var(--border);
+
+    // El fondo de la caja de la letra. Este es el que de verdad importa: por
+    // defecto es BLANCO, y sobre blanco el `--fg` crema del sitio es ilegible.
+    // Con el fondo oscuro del sitio queda 14.16:1.
+    --able-transcript-background: var(--bg);
+
+    // El verso que está sonando. El default es negro sobre blanco; acá va un
+    // lavado del color de marca, que es lo mismo que usa `.speakable.is-speaking`
+    // en _shortcodes.scss para "esto es lo que suena ahora".
+    // 20% y no más: a 25%, --fg sobre el lavado quedaba en 6.25:1 en la paleta
+    // de Tetkino, por debajo del 7:1 de WCAG 1.4.6 AAA.
+    --able-cue-highlighted-background: #{"color-mix(in srgb, var(--accent) 20%, transparent)"};
+    --able-cue-highlighted-color: var(--fg);
+
+    // El foco de teclado tiene que verse sí o sí -- es un reproductor que se
+    // maneja entero con el teclado. Ambos colores están comprobados en contraste
+    // contra los dos fondos del sitio (ver _palette.scss).
+    --able-focus-outline: var(--accent);
+    --able-hover-outline: var(--wrap-turquoise);
+  }
+
+  // De las ~22 declaraciones de color con valor literal que quedan en la hoja de
+  // Able Player (el resto va por variable), esta es la ÚNICA que cae sobre una
+  // superficie visible en una página de canción: `.able-transcript` trae
+  // `background-color:#fff` escrito a mano, no `var(--able-transcript-background)`
+  // como su contenedor. Sin pisarla, la letra queda en crema sobre blanco --
+  // ilegible -- aunque la variable del contenedor ya esté bien puesta. Las otras
+  // literales viven en el diálogo de preferencias y en el editor de transcripciones
+  // (#able-vts), que este kit no usa.
+  .able-transcript {
+    background: transparent;
+    color: var(--fg);
+
+    // Able Player le fija `height:350px` y `overflow-y:scroll` pensando en una
+    // transcripción larga de vídeo. Para una letra de seis versos eso deja media
+    // caja vacía y una barra de scroll que no scrollea nada. Acá se invierte:
+    // que crezca con su contenido y que solo aparezca la barra si la canción es
+    // de verdad larga.
+    height: auto;
+    max-height: 20rem;
+    overflow-y: auto;
+  }
+
+  &__title {
+    font-weight: bold;
+    margin: 0 0 0.6rem;
+  }
+
+  // La imagen opcional (parámetro `image`): portada o ilustración entre el título
+  // y el reproductor. A lo ancho de la tarjeta, pero con tope de alto para que
+  // una foto vertical no se coma la pantalla antes de llegar al botón de play.
+  &__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 22rem;
+    object-fit: cover;
+    border-radius: $radius-sm;
+    margin: 0 0 0.75rem;
+  }
+
+  // La caja donde Able Player escribe la letra (data-transcript-div). Alto
+  // limitado y scroll propio a propósito: una canción larga no tiene por qué
+  // empujar el resto del artículo tres pantallas hacia abajo, y el reproductor
+  // hace auto-scroll dentro de esta caja siguiendo el verso que suena.
+  &__lyrics {
+    margin-top: 0.75rem;
+
+    // El contenedor se queda en el flujo del artículo (Able Player lo posiciona
+    // pensando en su ventana flotante) y el alto lo decide `.able-transcript`,
+    // acá arriba.
+    .able-transcript-area {
+      position: static;
+      width: 100%;
+      border-color: var(--border);
+      border-radius: $radius-sm;
+    }
+
+    // Able Player emite cada cue como un <span>. Un cue es un verso (ver
+    // static/audio/README.md de cada sitio), así que cada uno va en su renglón:
+    // sin esto la letra se lee como un párrafo corrido y deja de parecer letra.
+    .able-transcript-seekpoint {
+      display: block;
+      padding: 0.1rem 0;
+    }
+  }
+}
+
+// --- spotify ---
+// El iframe ya viene con width 100% y su propio radio; el div existe para darle
+// el margen vertical del resto de los bloques del artículo y para que el iframe
+// no se desborde en pantallas angostas.
+.spotify-embed {
+  margin: 1.5rem 0;
+
+  iframe {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+// --- placeholder compartido ---
+// Lo que muestran `song` y `spotify` cuando les falta el archivo o el enlace.
+// Mismo criterio que el placeholder de `h5p` (ver _exercises.scss): avisar sin
+// romper el build, para poder escribir el artículo antes de tener el medio.
+.media-placeholder {
+  @include card($radius-sm);
+  border-left: 4px solid var(--admonition-warning);
+  color: var(--muted);
+
+  p {
+    margin: 0;
+  }
+}

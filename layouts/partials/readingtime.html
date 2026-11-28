@@ -1,0 +1,13 @@
+{{/* .ReadingTime (el método nativo de Hugo) siempre usa una velocidad de lectura fija
+     de 212 palabras/minuto (500 para CJK) e ignora cualquier configuración de sitio --
+     ver https://gohugo.io/methods/page/readingtime/. Para que params.reading_speed de
+     hugo.toml (por idioma, bajo [languages.xx.params]) realmente tenga efecto, hay que
+     calcularlo a mano con la fórmula que la propia documentación de Hugo recomienda en
+     vez de llamar a .ReadingTime. Si un sitio/idioma no define reading_speed, se cae
+     al mismo 212 que usa .ReadingTime por defecto, así que el comportamiento no cambia
+     para quien no configuró nada. */}}
+{{ $speed := .Site.Params.reading_speed | default 212 }}
+{{ $minutes := math.Ceil (div (float .WordCount) $speed) }}
+<p class="reading-time">
+  {{ $minutes }} {{ i18n "minRead" }} <span class="reading-time__sep">·</span> {{ .WordCount }} {{ i18n "words" }}
+</p>

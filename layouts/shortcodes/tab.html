@@ -1,0 +1,4 @@
+{{- $name := .Get "name" | default (printf "%s %d" (i18n "tab") (add .Ordinal 1)) -}}
+<div class="tabs__item" data-tab-name="{{ $name }}">
+{{ .Inner | markdownify }}
+</div>

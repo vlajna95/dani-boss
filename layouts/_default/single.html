@@ -1,0 +1,54 @@
+{{ define "main" }}
+<article class="post">
+{{ partial "breadcrumbs.html" . }}
+
+<header class="post__header">
+<h1>{{ .Title }}</h1>
+{{ if .Description }}<p class="post__description">{{ .Description }}</p>{{ end }}
+<p class="post__meta">
+{{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>{{ end }}
+</p>
+{{ partial "readingtime.html" . }}
+{{/* La imagen destacada (`image` en el frontmatter), opcional. Va al final de la
+     cabecera, después del título -- el mismo orden que la imagen del shortcode
+     `song`. Es lo primero que se ve al abrir el artículo, así que se carga de
+     inmediato en vez de en diferido. */}}
+{{ with partialCached "featured-image.html" . .RelPermalink }}
+<img class="post__image" src="{{ .url }}" alt="{{ .alt }}" decoding="async" fetchpriority="high"
+     {{- if .width }} width="{{ .width }}" height="{{ .height }}"{{ end }}>
+{{ end }}
+</header>
+
+{{ partial "toc.html" . }}
+
+<div class="post__content">
+{{ .Content }}
+</div>
+
+{{ with .Params.categories }}
+<ul class="post__tags post__categories">
+{{ range . }}<li><a href="{{ "/categories/" | relLangURL }}{{ . | urlize }}/">{{ . }}</a></li>{{ end }}
+</ul>
+{{ end }}
+
+{{ with .Params.tags }}
+<ul class="post__tags">
+{{ range . }}<li><a href="{{ "/tags/" | relLangURL }}{{ . | urlize }}/">#{{ . }}</a></li>{{ end }}
+</ul>
+{{ end }}
+
+{{ with .Params.authors }}
+<p class="post__authors">{{ i18n "byAuthor" }}
+{{ range $i, $a := . }}{{ if $i }}, {{ end }}<a href="{{ "/authors/" | relLangURL }}{{ $a | urlize }}/">{{ $a }}</a>{{ end }}
+</p>
+{{ end }}
+
+{{ partial "series-nav.html" . }}
+
+{{ partial "downloads.html" . }}
+
+{{ partial "share.html" . }}
+
+{{ partial "related.html" . }}
+</article>
+{{ end }}

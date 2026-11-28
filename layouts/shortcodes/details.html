@@ -1,0 +1,4 @@
+<details class="details-block">
+  <summary>{{ .Get "title" | default (i18n "details") }}</summary>
+  <div class="details-block__body">{{ .Inner | markdownify }}</div>
+</details>

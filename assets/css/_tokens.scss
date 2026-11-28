@@ -1,0 +1,73 @@
+// Tokens de diseño en tiempo de compilación (Sass) que alimentan las variables
+// de tiempo de ejecución (CSS custom properties) en _base.scss. Separar los dos
+// niveles es a propósito: este $mapa lo usa el @each de aquí abajo para no repetir
+// "pink: ..." y "--wrap-pink: ..." dos veces cada vez que se agrega un color --
+// ver README_CSS.md § "Mapas y loops".
+
+// El shortcode `wrap` (layouts/shortcodes/wrap.html) YA NO tiene presets con nombre
+// ni genera clases .wrap--<nombre>: sus dos únicos parámetros, `color` y `bg`,
+// aceptan directamente cualquier valor de color CSS o cualquier variable CSS. Este
+// mapa no alimenta al shortcode -- solo sigue generando las custom properties
+// --wrap-pink/--wrap-green/--wrap-turquoise/--wrap-violet en _base.scss, para quien
+// quiera un atajo con nombre y contraste ya comprobado contra el fondo del sitio en
+// vez de escribir un hex a mano: `{{</* wrap color="--wrap-green" */>}}`. Agregar o
+// sacar una entrada acá no cambia nada del shortcode en sí -- ver README_CSS.md §4.
+
+// Las claves van entre comillas a propósito: "pink"/"green"/"violet" son también
+// nombres de color válidos en Sass, y sin comillas Sass las trata como el color
+// literal (no como texto) al interpolarlas más abajo con #{$name} -- warning real
+// de Dart Sass, no cosmético.
+// Aclarados a propósito respecto de la primera versión (pensada para fondo claro):
+// sobre el verde bosque muy oscuro de --bg, un color "correcto" en teoría (como el
+// verde original #2e7d32) casi no se distingue del fondo. Con el fondo tan oscuro,
+// el contraste real lo da la claridad del color, no el tono -- de ahí que todos
+// estén subidos de luminosidad, "green" incluido (además con un matiz más amarillo,
+// para separarlo del verde azulado del fondo). Por eso conviene `--wrap-green` antes
+// que el "green" de CSS a secas: ese es el verde oscuro estándar, casi invisible acá.
+//
+// WCAG 2.2 AAA: cada uno de los ocho colores de abajo da >= 7:1 (1.4.6) contra
+// TODOS los fondos de las tres paletas de la familia a la vez -- --bg y --card-bg
+// del kit, de Tetkino y de Worknotes, más el peor caso del panel de Worknotes
+// sobre una estrella (#282d40). Son mapas compartidos, así que se aclararon
+// (mismo tono, más luminosidad) hasta pasar en el peor de esos fondos: el más
+// justo de todos es "tip", 7.20:1 sobre la --card-bg del kit. Si cambiás uno,
+// comprobalo contra los seis fondos -- ver README_CSS.md §8.
+$wrap-colors: (
+  "pink": #f3aecc,
+  "green": #a3d977,
+  "turquoise": #6fd8d0,
+  "violet": #d4b4f3,
+);
+
+$admonition-colors: (
+  "note": #9dc5e8,
+  "tip": #86d286,
+  "warning": #e9b87c,
+  "important": #f1b2ac,
+);
+
+// Mixin "target": tamaño mínimo de objetivo táctil de WCAG 2.5.5 (AAA, 44x44 px
+// CSS = 2.75rem con la fuente base de 16px). Para cualquier enlace o botón que NO
+// esté dentro de una frase de texto corrido -- los enlaces dentro de un párrafo
+// están exentos (excepción "inline" de 2.5.5) y no deben llevarlo.
+@mixin target {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+$radius-sm: 0.25rem;
+$radius-md: 0.5rem;
+
+// Mixin "card": el patrón visual que comparten .toc, .admonition, .exercise y
+// details.details-block (borde + radio + padding + margen + fondo). Un solo
+// lugar para cambiar el estilo de "caja" de todo el sitio.
+@mixin card($radius: $radius-md, $border: 1px solid var(--border)) {
+  border: $border;
+  border-radius: $radius;
+  padding: 0.75rem 1rem;
+  margin: 1.5rem 0;
+  background: var(--card-bg);
+}

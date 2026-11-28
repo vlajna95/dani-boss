@@ -1,0 +1,152 @@
+{{- /*
+  Canción con letra sincronizada, reproducida con Able Player (MP3 + WebVTT).
+
+  Able Player es un reproductor accesible de verdad: teclado completo, lectores de
+  pantalla, y -- lo que importa acá -- un modo "lyrics" que respeta los saltos de
+  línea del archivo .vtt, así la letra se lee como letra (un verso por renglón) y
+  no como un párrafo corrido. La letra se escribe en la caja de abajo del
+  reproductor, no en una ventanita flotante, y se va resaltando sola a medida que
+  suena la canción.
+
+  Como `h5p` y `spotify`, es un shortcode de tipo "embebido" (ver
+  GUIA_NUEVO_SITIO.md §10): si el MP3 todavía no está en su sitio, no rompe el
+  build -- muestra un placeholder y sigue. Así se puede escribir el artículo
+  entero antes de tener el audio final.
+
+  Parámetros:
+    src        - el audio. Relativo (p. ej. "uspavanka.mp3") se busca en
+                 static/audio/; también se acepta una ruta absoluta del sitio
+                 ("/otra-carpeta/x.mp3") o una URL externa ("https://...")
+    vtt        - la letra en WebVTT. Mismo criterio de rutas que `src`. Si no se
+                 pasa, se prueba con el mismo nombre que `src` pero .vtt
+    title      - título visible/accesible de la canción (default: i18n "song")
+    lyrics     - "false" para transcripción corrida en vez de verso por verso
+                 (default: true, que es lo que querés para una canción)
+    lang       - idioma de los botones del reproductor (default: el de la página)
+    srclang    - idioma de la letra (default: el de la página)
+    transcript - "external" (default; la letra va en la caja de abajo),
+                 "popup" (ventanita flotante) o "none" (sin letra visible)
+    preload    - "none" | "metadata" (default) | "auto"
+    image      - opcional: una imagen (portada, ilustración) que va entre el
+                 título y el reproductor. Relativa ("luna.jpg") se busca primero
+                 entre los recursos de la página (si el artículo es un page
+                 bundle) y si no en static/images/; también vale una ruta
+                 absoluta del sitio o una URL externa. Si no existe, no rompe el
+                 build: avisa con un WARN y la canción sale sin imagen
+    alt        - texto alternativo de la imagen. Default vacío (decorativa),
+                 porque el título de la canción ya está justo encima; ponelo si
+                 la imagen dice algo que el título no dice
+
+  Ejemplo (escrito sin los delimitadores de escape, porque acá adentro un "*" con
+  una barra al lado cerraría este mismo comentario de plantilla):
+    {{< song src="uspavanka.mp3" title="Успаванка за четворо" >}}
+    {{< song src="uspavanka.mp3" title="Успаванка за четворо" image="uspavanka.jpg" >}}
+*/ -}}
+
+{{- $id := .Get "id" | default (printf "song-%d" .Ordinal) -}}
+{{- $src := .Get "src" | default "" -}}
+{{- $vtt := .Get "vtt" | default "" -}}
+{{- $title := .Get "title" | default (i18n "song") -}}
+{{- $page := .Page -}}
+
+{{- /* Una ruta puede venir de tres formas y cada una se resuelve distinto. Para
+       una URL externa no hay archivo local que comprobar, así que se da por buena
+       sin más; para una del sitio, se comprueba contra static/ igual que hace
+       h5p.html, para poder caer en el placeholder en vez de romper. */ -}}
+{{- $srcURL := "" -}}{{- $srcOK := false -}}
+{{- with $src -}}
+  {{- if or (hasPrefix . "http://") (hasPrefix . "https://") -}}
+    {{- $srcURL = . -}}{{- $srcOK = true -}}
+  {{- else -}}
+    {{- $p := cond (hasPrefix . "/") . (printf "/audio/%s" .) -}}
+    {{- $srcURL = $p | relURL -}}
+    {{- $srcOK = os.FileExists (printf "static%s" $p) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Sin `vtt` explícito, se prueba el hermano .vtt del audio -- la convención
+       normal es "cancion.mp3" + "cancion.vtt" lado a lado. Si no está, no es un
+       error: simplemente el reproductor sale sin letra. */ -}}
+{{- if and (eq $vtt "") (ne $src "") (not (hasPrefix $src "http")) -}}
+  {{- $vtt = printf "%s.vtt" (strings.TrimSuffix (path.Ext $src) $src) -}}
+{{- end -}}
+
+{{- $vttURL := "" -}}{{- $vttOK := false -}}
+{{- with $vtt -}}
+  {{- if or (hasPrefix . "http://") (hasPrefix . "https://") -}}
+    {{- $vttURL = . -}}{{- $vttOK = true -}}
+  {{- else -}}
+    {{- $p := cond (hasPrefix . "/") . (printf "/audio/%s" .) -}}
+    {{- $vttURL = $p | relURL -}}
+    {{- $vttOK = os.FileExists (printf "static%s" $p) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* La imagen, opcional. Mismo espíritu que `src`: nunca rompe el build. Si
+       se puede, se sacan ancho y alto para reservar el hueco y que el texto no
+       salte cuando la imagen termina de cargar (un SVG o una URL externa no se
+       miden, y no pasa nada). */ -}}
+{{- $img := .Get "image" | default "" -}}
+{{- $imgURL := "" -}}{{- $imgW := 0 -}}{{- $imgH := 0 -}}
+{{- with $img -}}
+  {{- if or (hasPrefix . "http://") (hasPrefix . "https://") -}}
+    {{- $imgURL = . -}}
+  {{- else if and (not (hasPrefix . "/")) ($page.Resources.Get .) -}}
+    {{- $r := $page.Resources.Get . -}}
+    {{- $imgURL = $r.RelPermalink -}}
+    {{- if and (eq $r.ResourceType "image") (ne $r.MediaType.SubType "svg") -}}
+      {{- $imgW = $r.Width -}}{{- $imgH = $r.Height -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $p := cond (hasPrefix . "/") . (printf "/images/%s" .) -}}
+    {{- $f := printf "static%s" $p -}}
+    {{- if os.FileExists $f -}}
+      {{- $imgURL = $p | relURL -}}
+      {{- if in (slice ".jpg" ".jpeg" ".png" ".gif" ".webp") (lower (path.Ext $p)) -}}
+        {{- with imageConfig $f -}}{{- $imgW = .Width -}}{{- $imgH = .Height -}}{{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- warnf "song: imagen no encontrada %q en %s" . $page.File.Path -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $mimes := dict ".mp3" "audio/mpeg" ".m4a" "audio/mp4" ".ogg" "audio/ogg" ".oga" "audio/ogg" ".opus" "audio/ogg" ".wav" "audio/wav" ".flac" "audio/flac" -}}
+{{- $mime := index $mimes (lower (path.Ext $src)) | default "audio/mpeg" -}}
+
+{{- if $srcOK -}}
+  {{- $page.Store.Set "hasAblePlayer" true -}}
+  {{- $lang := .Get "lang" | default $page.Site.Language.Lang -}}
+  {{- $srclang := .Get "srclang" | default $page.Site.Language.Lang -}}
+  {{- $lyrics := ne (.Get "lyrics" | default "true") "false" -}}
+  {{- $mode := .Get "transcript" | default "external" -}}
+  {{- $preload := .Get "preload" | default "metadata" -}}
+<figure class="song" role="group" aria-labelledby="{{ $id }}-title">
+  <figcaption class="song__title" id="{{ $id }}-title">🎵 {{ $title }}</figcaption>
+  {{- with $imgURL }}
+  <img class="song__image" src="{{ . }}" alt="{{ $.Get "alt" | default "" }}" decoding="async"
+       {{- if $imgW }} width="{{ $imgW }}" height="{{ $imgH }}"{{ end }}>
+  {{- end }}
+  <audio id="{{ $id }}" data-able-player preload="{{ $preload }}"
+         data-lang="{{ $lang }}" data-skin="2020"
+         data-lyrics-mode="{{ $lyrics }}"
+         {{- if eq $mode "external" }} data-transcript-div="{{ $id }}-lyrics"{{ end }}
+         {{- if eq $mode "none" }} data-include-transcript="false"{{ end }}
+         data-transcript-title="{{ i18n "lyrics" }}">
+    <source src="{{ $srcURL }}" type="{{ $mime }}">
+    {{- if $vttOK }}
+    <track kind="captions" src="{{ $vttURL }}" srclang="{{ $srclang }}" label="{{ i18n "lyrics" }}" default>
+    {{- end }}
+    {{/* Respaldo para un navegador sin <audio> (o con el JS caído): el enlace
+         crudo al archivo sigue sirviendo para escuchar o descargar la canción. */}}
+    <a href="{{ $srcURL }}">{{ $title }}</a>
+  </audio>
+  {{- if eq $mode "external" }}
+  <div id="{{ $id }}-lyrics" class="song__lyrics"></div>
+  {{- end }}
+</figure>
+{{- else -}}
+<div class="media-placeholder">
+  <p>🎵 {{ $title }} — {{ i18n "audioNotFound" }}{{ with $src }} (<code>{{ . }}</code>){{ end }}</p>
+</div>
+{{- end -}}

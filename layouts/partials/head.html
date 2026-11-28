@@ -1,0 +1,35 @@
+<head>
+  {{/* Quita la clase "no-js" de <html> (ver layouts/_default/baseof.html) en
+       cuanto se puede ejecutar JS -- sin diferir, para que corra antes de
+       que el usuario llegue a interactuar con la página. Con esto,
+       assets/css/_base.scss puede limitar el :hover/:focus-within de puro
+       CSS del desplegable de navegación al caso "sin JS de verdad" (ver el
+       comentario ahí): si esa regla se aplicara siempre, un clic para
+       CERRAR el desplegable quedaría tapado mientras el cursor siguiera
+       encima del botón -- que es exactamente donde está justo después de
+       hacer clic en él. */}}
+  <script>document.documentElement.classList.replace("no-js", "js");</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+  {{ with .OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ $.Site.Title }} RSS">{{ end }}
+  <link rel="canonical" href="{{ .Permalink }}">
+
+  {{ template "_internal/opengraph.html" . }}
+  {{ template "_internal/twitter_cards.html" . }}
+  {{ template "_internal/schema.html" . }}
+  {{/* La imagen destacada (`image`) como vista previa al compartir el enlace. Las
+       plantillas internas de arriba solo leen el `images` estándar de Hugo, así
+       que si alguien lo usa se deja a ellas y no se duplica la etiqueta. */}}
+  {{ if not .Params.images }}{{ with partialCached "featured-image.html" . .RelPermalink }}
+  <meta property="og:image" content="{{ .og }}">
+  <meta name="twitter:image" content="{{ .og }}">
+  {{ end }}{{ end }}
+
+  {{ $sassOpts := dict "transpiler" "dartsass" "targetPath" "css/main.css" "outputStyle" "compressed" }}
+  {{ with resources.Get "css/main.scss" | css.Sass $sassOpts }}
+    {{ $css := . | fingerprint }}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+  {{ end }}
+</head>

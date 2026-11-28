@@ -1,0 +1,88 @@
+<header class="site-header">
+  <div class="site-header__inner">
+    {{/* El subtítulo es opcional y por idioma: sale solo si el sitio declara
+         `subtitle` en [languages.xx.params] (o en [params], si es el mismo en
+         todos los idiomas). Los sitios que no lo declaran -- NarraTerra,
+         Traumdschungel -- quedan exactamente como antes: el <div> con un solo
+         hijo se comporta igual que el <a> suelto que había acá. */}}
+    <div class="site-brand">
+      {{/* El nombre del sitio nunca es un <h1>: cada página tiene exactamente
+           uno (WCAG 1.3.1 / 2.4.6) y lo pone su layout -- el título de la
+           página, o "Bienvenidos al sitio X" en la portada (layouts/index.html). */}}
+      <a class="site-title" href="{{ .Site.Home.Permalink }}">{{ .Site.Title }}</a>
+      {{ with .Site.Params.subtitle }}<p class="site-subtitle">{{ . }}</p>{{ end }}
+    </div>
+
+    <nav class="site-nav" aria-label="{{ i18n "mainNav" }}">
+      <ul>
+        {{/* Secciones de nivel superior del sitio, como enlaces sueltos de
+             primer nivel -- por orden de `weight` (mismo criterio que la
+             portada, ver layouts/index.html). Van antes del desplegable de
+             categorías: son la navegación principal, no un submenú. */}}
+        {{ range .Site.Sections.ByWeight }}
+        {{/* aria-current: "page" en la página de la sección misma, "true" en
+             cualquier página dentro de ella -- el lector de pantalla anuncia
+             lo que el color/negrita de .is-active solo muestra (WCAG 1.3.1). */}}
+        <li{{ if or (eq $.RelPermalink .RelPermalink) ($.IsDescendant .) }} class="is-active"{{ end }}><a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ else if $.IsDescendant . }} aria-current="true"{{ end }}>{{ .Title }}</a></li>
+        {{ end }}
+
+        {{/* Submenú desplegable con todos los términos de la taxonomía
+             `categories` del sitio (en el idioma actual), ordenados
+             alfabéticamente por título. Patrón "disclosure navigation menu"
+             de las WAI-ARIA Authoring Practices: un <button aria-expanded>
+             hermano de la <ul> que controla -- ver assets/js/nav-dropdown.js
+             para el toggle y assets/css/_base.scss para el show/hide por CSS
+             puro sobre [aria-expanded]. Sin role="menu"/"menuitem": son
+             enlaces normales de navegación, no un menú de aplicación.
+             El texto del botón es `categoriesMenu` de [languages.xx.params] (o
+             de [params]) si el sitio lo declara; si no, el i18n del idioma. */}}
+        {{ $categoryTerms := where .Site.Pages "Kind" "term" }}
+        {{ $categoryTerms = where $categoryTerms "Data.Plural" "categories" }}
+        {{ with $categoryTerms.ByTitle }}
+        <li class="site-nav__dropdown">
+          <button type="button" class="site-nav__dropdown-toggle" aria-expanded="false" aria-controls="nav-categorias">{{ $.Site.Params.categoriesMenu | default (i18n "categoriesMenu") }}</button>
+          <ul id="nav-categorias" class="site-nav__dropdown-menu">
+            {{ range . }}
+            <li><a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>{{ .Title }}</a></li>
+            {{ end }}
+          </ul>
+        </li>
+        {{ end }}
+        {{/* Submenú desplegable con todas las series del sitio (en el idioma
+             actual), enlazando cada una a su página índice -- ver
+             layouts/series/list.html. Solo aparece si hay al menos una.
+             El "$seen"/dedupe por RelPermalink es una salvaguarda: si el
+             `content/series/<carpeta>/_index.md` de una serie no coincide
+             exactamente (salvo mayúsculas) con el texto de `series:` en los
+             artículos -- típicamente por usar un slug pre-guionado en vez del
+             texto real, algo que rompe con apóstrofes ("d'or") -- Hugo puede
+             generar una página huérfana en la misma URL y listarla dos veces
+             acá. La carpeta debe nombrarse con el texto tal cual (ver GUIA_
+             NUEVO_SITIO.md §8); esto solo evita que el menú se vea duplicado
+             si igualmente ocurre. */}}
+        {{ $seriesTerms := where .Site.Pages "Kind" "term" }}
+        {{ $seriesTerms = where $seriesTerms "Data.Plural" "series" }}
+        {{ $seen := slice }}
+        {{ $seriesList := slice }}
+        {{ range $seriesTerms.ByTitle }}
+          {{ if not (in $seen .RelPermalink) }}
+            {{ $seen = $seen | append .RelPermalink }}
+            {{ $seriesList = $seriesList | append . }}
+          {{ end }}
+        {{ end }}
+        {{ with $seriesList }}
+        <li class="site-nav__dropdown">
+          <button type="button" class="site-nav__dropdown-toggle" aria-expanded="false" aria-controls="nav-series">{{ i18n "seriesMenu" }}</button>
+          <ul id="nav-series" class="site-nav__dropdown-menu">
+            {{ range . }}
+            <li><a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>{{ .Title }}</a></li>
+            {{ end }}
+          </ul>
+        </li>
+        {{ end }}
+      </ul>
+    </nav>
+
+    {{ partial "langswitch.html" . }}
+  </div>
+</header>

@@ -1,0 +1,69 @@
+{{- /*
+  Reproductor de Spotify incrustado (iframe oficial de open.spotify.com/embed).
+
+  Es un shortcode de tipo "embebido / integración externa" (ver GUIA_NUEVO_SITIO.md
+  §10): igual que `h5p`, comprueba primero que tiene con qué renderizar y, si no,
+  muestra un placeholder en vez de escupir un iframe roto -- así se puede escribir
+  el shortcode antes de tener el enlace definitivo.
+
+  Parámetros:
+    url     - enlace de Spotify, en cualquiera de sus formas (ver abajo)
+    type    - alternativa a `url`: track | album | playlist | artist | episode | show | audiobook
+    id      - alternativa a `url`: el identificador de Spotify
+    title   - nombre accesible del iframe (default: i18n "listenOnSpotify")
+    height  - alto en px (default: 152 para track/episode, 352 para el resto)
+    theme   - se pasa tal cual a la URL del embed (p. ej. "0"); por defecto no se
+              manda nada y Spotify usa su tema oscuro, que es el que combina con
+              la paleta del kit
+
+  `url` acepta indistintamente las tres formas que Spotify reparte al compartir:
+    https://open.spotify.com/track/6rqhFgbbKwnb9MLmUQDhG6?si=abc123
+    https://open.spotify.com/intl-es/track/6rqhFgbbKwnb9MLmUQDhG6
+    spotify:track:6rqhFgbbKwnb9MLmUQDhG6
+  No hace falta limpiar el "?si=..." a mano: se recorta acá.
+*/ -}}
+
+{{- $raw := .Get "url" | default "" -}}
+{{- $type := .Get "type" | default "" -}}
+{{- $id := .Get "id" | default "" -}}
+
+{{- /* Tipos que Spotify sirve bajo /embed/. El parseo se apoya en esta lista en
+       vez de asumir una posición fija dentro de la URL: así el segmento de idioma
+       que Spotify mete a veces ("/intl-es/") no corre todo un lugar y rompe el
+       resultado. Se busca el token de tipo y el id es, siempre, el siguiente. */ -}}
+{{- $kinds := slice "track" "album" "playlist" "artist" "episode" "show" "audiobook" -}}
+
+{{- with $raw -}}
+  {{- $clean := index (split (index (split . "?") 0) "#") 0 -}}
+  {{- $sep := cond (hasPrefix $clean "spotify:") ":" "/" -}}
+  {{- $parts := split $clean $sep -}}
+  {{- range $i, $p := $parts -}}
+    {{- if in $kinds $p -}}
+      {{- $type = $p -}}
+      {{- $next := add $i 1 -}}
+      {{- if lt $next (len $parts) -}}{{- $id = index $parts $next -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $ok := and (in $kinds $type) (ne $id "") -}}
+{{- $title := .Get "title" | default (i18n "listenOnSpotify") -}}
+
+{{- if $ok -}}
+  {{- /* Los episodios y las canciones sueltas entran bien en la tira compacta;
+         álbumes, listas y artistas necesitan el alto completo para que se vea la
+         lista de pistas. */ -}}
+  {{- $compact := or (eq $type "track") (eq $type "episode") -}}
+  {{- $height := .Get "height" | default (cond $compact "152" "352") -}}
+  {{- $src := printf "https://open.spotify.com/embed/%s/%s" $type $id -}}
+  {{- with .Get "theme" -}}{{- $src = printf "%s?theme=%s" $src . -}}{{- end -}}
+<div class="spotify-embed">
+  <iframe src="{{ $src }}" title="{{ $title }}" height="{{ $height }}" width="100%"
+          style="border:0;border-radius:12px" loading="lazy"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
+{{- else -}}
+<div class="media-placeholder">
+  <p>🎧 {{ $title }} — {{ i18n "spotifyNotConfigured" }}{{ with $raw }} ({{ . }}){{ end }}</p>
+</div>
+{{- end -}}

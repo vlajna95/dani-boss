@@ -1,0 +1,127 @@
+@use "tokens" as *;
+
+.exercise {
+  @include card;
+
+  &__options {
+    list-style: none;
+    padding: 0;
+
+    // La fila entera es el objetivo (el <input> va dentro del <label>), 44px de
+    // alto como pide WCAG 2.5.5 AAA.
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-height: 2.75rem;
+      cursor: pointer;
+    }
+    input {
+      flex: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+  }
+  &__check {
+    @include target;
+    margin-top: 0.5rem;
+    padding: 0 1rem;
+    border-radius: $radius-sm;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  &__result {
+    font-weight: bold;
+    margin-top: 0.5rem;
+
+    &.is-correct {
+      color: var(--admonition-tip);
+    }
+    &.is-incorrect {
+      color: var(--admonition-important);
+    }
+  }
+  &__blank {
+    border: none;
+    border-bottom: 1px solid var(--fg);
+    background: transparent;
+    font: inherit;
+    color: inherit;
+  }
+  &__matching-list {
+    list-style: none;
+    padding: 0;
+  }
+  &__matching-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.3rem 0;
+  }
+  &__matching-select {
+    min-height: 2.75rem;
+  }
+  &__ordering-list {
+    padding-left: 0;
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      list-style: none;
+      padding: 0.25rem 0;
+    }
+  }
+  // Borde --muted: sin él el botón no se ve como botón (WCAG 1.4.11, >= 3:1).
+  &__ordering-up,
+  &__ordering-down {
+    @include target;
+    border: 1px solid var(--muted);
+    color: var(--fg);
+    background: none;
+    cursor: pointer;
+    border-radius: $radius-sm;
+  }
+  &--h5p iframe {
+    width: 100%;
+    min-height: 22rem;
+    border: none;
+  }
+  &__h5p-placeholder {
+    color: var(--muted);
+    font-style: italic;
+  }
+}
+
+.h5p-embed {
+  margin: 1.5rem 0;
+  min-height: 4rem;
+
+  iframe {
+    width: 100%;
+    border: none;
+  }
+}
+
+.series-nav {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 0;
+  margin: 2rem 0;
+
+  &__label {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: 0 0 0.5rem;
+  }
+  &__links {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+}

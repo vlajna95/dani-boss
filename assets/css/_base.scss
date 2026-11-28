@@ -1,0 +1,370 @@
+@use "tokens" as *;
+
+// La paleta (el bloque `:root` con --bg/--fg/--accent/... y la tipografía base)
+// vive ahora en _palette.scss, aparte: es lo único que cambia de un sitio a otro
+// de la familia, y separarlo permite que un sitio sobrescriba SOLO ese archivo
+// (Hugo resuelve el @use contra assets/ del sitio antes que contra el del theme)
+// sin duplicar nada de lo que sigue acá abajo. Ver README_CSS.md §8.
+//
+// Tema único, siempre oscuro -- no depende de `prefers-color-scheme` ni de ningún
+// ajuste del sistema operativo. Si un sitio quisiera además una paleta clara, el
+// lugar es su propio _palette.scss, con un `@media (prefers-color-scheme: light)`
+// que sobrescriba estas mismas variables.
+@use "palette";
+
+* {
+  box-sizing: border-box;
+}
+
+// Oculta visualmente pero deja expuesto a lectores de pantalla -- usarlo para
+// dar contexto a un control (p. ej. "Escoltar: " antes de una frase) sin que
+// aparezca en pantalla. Nunca uses `aria-label` en un elemento que ya envuelve
+// texto real: eso reemplaza el nombre accesible entero y esconde ese texto de
+// cualquier tecnología de asistencia -- ver .speakable en _shortcodes.scss.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+
+a {
+  color: var(--accent);
+}
+
+// Foco de teclado visible en TODO el sitio (WCAG 2.4.7 AA y 2.4.13 AAA): 3px
+// de --accent, que da >= 7:1 contra --bg y --card-bg en las tres paletas (el
+// mínimo pedido es 3:1). `:focus-visible` y no `:focus` para no dibujar el
+// anillo al hacer clic con el ratón. Un componente con fondo --accent (como
+// .follow__button) tiene que pisar el color, o el anillo se confunde con él.
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+// "Saltar al contenido" (WCAG 2.4.1): el primer elemento enfocable de cada
+// página (layouts/_default/baseof.html). Fuera de pantalla hasta que recibe el
+// foco del teclado; entonces aparece arriba a la izquierda.
+.skip-link {
+  @include target;
+  position: absolute;
+  left: 0.5rem;
+  top: -10rem;
+  z-index: 100;
+  padding: 0 1rem;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: bold;
+  border-radius: $radius-md;
+
+  &:focus {
+    top: 0.5rem;
+  }
+  &:focus-visible {
+    outline-color: var(--fg);
+  }
+}
+
+ul, ul li {
+  list-style: none;
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+// Título + subtítulo opcional como un solo bloque de la fila de cabecera, para
+// que el subtítulo quede debajo del título y no como un tercer elemento suelto
+// entre el título y la navegación (ver layouts/partials/header.html).
+.site-brand {
+  display: flex;
+  flex-direction: column;
+}
+.site-title {
+  @include target;
+  justify-content: flex-start;
+  font-size: 1.4rem;
+  font-weight: bold;
+  text-decoration: none;
+  color: var(--fg);
+}
+
+.site-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.site-nav {
+  // Ojo: combinador directo ">" a propósito, no descendiente. Con
+  // descendiente (".site-nav ul"), esta regla también matchea los <ul>
+  // anidados de cada desplegable (.site-nav__dropdown-menu, dos niveles más
+  // abajo) -- y por especificidad (una clase + un tipo, (0,1,1)) le gana a
+  // ".site-nav__dropdown-menu { display: none; }" (una sola clase, (0,1,0)),
+  // así que el desplegable quedaba SIEMPRE visible sin importar
+  // aria-expanded: el botón alternaba el atributo correctamente pero el
+  // menú nunca llegaba a ocultarse. Acotado al <ul> de primer nivel, este
+  // conflicto de especificidad no puede darse.
+  > ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+  }
+  a {
+    @include target;
+    text-decoration: none;
+    color: var(--fg);
+  }
+  li.is-active a {
+    color: var(--accent);
+    font-weight: bold;
+  }
+
+  // Submenú desplegable de categorías/series -- patrón "disclosure
+  // navigation menu": un <button aria-expanded> hermano de la <ul> que
+  // controla (ver layouts/partials/header.html y assets/js/nav-dropdown.js
+  // para el toggle). El show/hide es CSS puro sobre [aria-expanded="true"],
+  // sin clases propias que mantener sincronizadas con el atributo.
+  &__dropdown {
+    position: relative;
+
+    &-toggle {
+      @include target;
+      cursor: pointer;
+      color: var(--fg);
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+
+      &::after {
+        content: " ▾";
+        font-size: 0.75em;
+      }
+      &[aria-expanded="true"]::after {
+        content: " ▴";
+      }
+    }
+
+    &-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 10;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0;
+      min-width: 12rem;
+      margin-top: 0.5rem;
+      padding: 0.5rem 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: $radius-md;
+
+      li {
+        padding: 0;
+      }
+      // `flex` y no `inline-flex` del mixin: cada opción ocupa el ancho del
+      // menú entero, así toda la fila es clicable.
+      a {
+        display: flex;
+        justify-content: flex-start;
+        padding: 0 1rem;
+        white-space: nowrap;
+      }
+    }
+
+    .site-nav__dropdown-toggle[aria-expanded="true"] + .site-nav__dropdown-menu {
+      display: flex;
+    }
+  }
+}
+
+// Sin JS de verdad (o los instantes antes de que corra, ver el <script> al
+// principio de layouts/partials/head.html que saca la clase "no-js" de
+// <html>), :hover/:focus-within abre el menú por CSS puro, con mouse o
+// teclado. Ojo: esta regla tiene que quedar acotada a ".no-js" -- si
+// aplicara siempre, pisaría al clic que CIERRA el menú (aria-expanded pasa a
+// "false" bien, pero el cursor sigue encima del botón justo después de
+// hacer clic, así que :hover seguiría forzando display:flex y el menú
+// parecería no cerrarse nunca). Con JS activo, el show/hide es
+// responsabilidad exclusiva de aria-expanded / assets/js/nav-dropdown.js.
+html.no-js .site-nav__dropdown:hover .site-nav__dropdown-menu, html.no-js .site-nav__dropdown:focus-within .site-nav__dropdown-menu {
+  display: flex;
+}
+
+.lang-switch {
+  margin-left: auto;
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+
+  // Sin `align-items` el texto de __current quedaría arriba, desalineado de los
+  // enlaces, que miden 44px de alto por el mixin `target`.
+  align-items: center;
+
+  a {
+    @include target;
+  }
+  &__current {
+    font-weight: bold;
+  }
+  &__unavailable {
+    color: var(--muted);
+  }
+}
+
+// Columna de texto de 31.5rem (+ 2.5rem de padding lateral): con la Georgia del
+// kit, que es la tipografía más estrecha de la familia, ninguna línea pasa de
+// 80 caracteres (WCAG 1.4.8 AAA; medido). No en `ch`: el "0" de la Georgia es
+// mucho más ancho que su carácter medio, y 62ch daban 93 caracteres por línea.
+.site-main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+
+// Un ítem de lista del artículo que es SOLO un enlace (listas de recursos,
+// "más información"...) no está "dentro de una frase", así que el enlace
+// necesita 44px de alto (WCAG 2.5.5 AAA). El padding vertical del enlace en
+// línea agranda su zona clicable sin mover el texto, y el del <li> separa los
+// ítems lo justo para que esas zonas no se pisen entre sí. `:has(> a:only-child)`
+// también coincide con un ítem con texto y UN enlace (CSS no ve los nodos de
+// texto): ahí solo suma un poco de aire entre ítems, sin efecto visible en la
+// línea del enlace.
+.post__content li:has(> a:only-child) {
+  padding-block: 0.55rem;
+
+  > a {
+    padding-block: 0.8rem;
+  }
+}
+
+
+.site-footer {
+  text-align: center;
+  padding: 2rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.breadcrumbs {
+  ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0;
+    margin: 0 0 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  li {
+    display: flex;
+    align-items: center;
+  }
+  a {
+    @include target;
+  }
+  li:not(:last-child)::after {
+    content: "›";
+    margin-left: 0.35rem;
+  }
+}
+
+.post__meta, .reading-time, .post__authors {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.post__description {
+  color: var(--muted);
+}
+// La imagen destacada (`image` en el frontmatter). Mismo tratamiento que
+// .song__image en _media.scss -- a lo ancho de la columna, con tope de alto para
+// que una ilustración vertical no empuje el texto fuera de la pantalla -- pero con
+// el radio de las tarjetas, porque acá va suelta y no dentro de una.
+.post__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 26rem;
+  object-fit: cover;
+  border-radius: $radius-md;
+  margin: 1.25rem 0 0.5rem;
+  background: var(--card-bg);
+}
+// Las imágenes de Markdown (layouts/_markup/render-image.html), dentro del texto.
+// Mismo radio y mismo fondo de reserva que .post__image, pero sin tope de alto ni
+// recorte: una ilustración en medio del cuento se ve entera. `max-width` y no
+// `width` para que una imagen chica (un ícono, un dibujito) no se estire.
+.post__figure {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  border-radius: $radius-md;
+  background: var(--card-bg);
+}
+
+.heading-anchor {
+  margin-left: 0.4rem;
+  opacity: 0;
+  text-decoration: none;
+  font-size: 0.8em;
+}
+// Opacidad 1 y no menos: atenuado, el "#" en --accent baja de 7:1 (WCAG 1.4.6
+// AAA). Solo aparece con el ratón -- para el teclado y los lectores de pantalla
+// no existe (aria-hidden + tabindex="-1" en layouts/_markup/render-heading.html).
+h1:hover .heading-anchor, h2:hover .heading-anchor, h3:hover .heading-anchor {
+  opacity: 1;
+}
+
+.toc {
+  @include card;
+
+  &__title {
+    font-weight: bold;
+    margin: 0 0 0.5rem;
+  }
+  nav ul {
+    padding-left: 1.1rem;
+  }
+  a {
+    @include target;
+    justify-content: flex-start;
+  }
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.5rem 0;
+}
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}

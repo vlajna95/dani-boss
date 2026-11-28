@@ -1,0 +1,68 @@
+@use "tokens" as *;
+
+// ---------------------------------------------------------------------------
+// LA CAPA DE MARCA DEL SITIO -- el único archivo que un sitio suele sobrescribir
+// ---------------------------------------------------------------------------
+//
+// Acá viven las custom properties de color y la tipografía base, o sea todo lo
+// que hace que un sitio "se vea como ese sitio" y nada más. El resto del CSS del
+// theme (_base, _shortcodes, _exercises, _lists, _media) nunca escribe un color
+// a mano: siempre `var(--algo)` de los que se definen acá. Por eso, cambiarle la
+// paleta entera a un sitio es sobrescribir SOLO este archivo, sin duplicar una
+// sola regla de layout ni de componentes.
+//
+// Cómo se sobrescribe, desde un sitio cualquiera de la familia:
+//
+//   MiSitio/assets/css/_palette.scss     <- crea este archivo con tus valores
+//
+// Hugo resuelve los `@use` de Sass contra el sistema de archivos virtual de
+// `assets/` (unión del sitio y del theme, con el sitio teniendo prioridad), así
+// que el `@use "palette"` de _base.scss va a encontrar el del sitio y no este.
+// Ver README_CSS.md §8 para el procedimiento completo y qué variables son
+// obligatorias.
+//
+// Los sitios que NO tengan su propio _palette.scss (hoy NarraTerra y
+// Traumdschungel) siguen usando esta paleta: verde bosque muy oscuro con texto
+// crema. Es la paleta por defecto del kit, no un "ejemplo".
+
+//
+// WCAG 2.2 AAA (1.4.6): todo color de texto >= 7:1 contra los DOS fondos reales
+// del sitio, --bg y --card-bg (el más claro de los dos, y el que manda):
+//
+//                contra --bg   contra --card-bg
+//   --fg          13.72 : 1     11.29 : 1
+//   --muted        8.83 : 1      7.26 : 1
+//   --accent       8.81 : 1      7.25 : 1
+//
+// Los ocho colores compartidos de _tokens.scss también pasan 7:1 acá (ver allí).
+// --border es decorativo (bordes de tarjeta); los controles cuyo borde los
+// identifica usan --muted, que da >= 3:1 de sobra (1.4.11). Si cambiás un
+// color, volvé a comprobarlo contra los dos fondos -- ver README_CSS.md §8.
+
+:root {
+  --bg: #14261b;      // verde bosque muy oscuro
+  --fg: #f5eedc;      // crema claro
+  --muted: #b3c6b7;   // texto secundario, salvia clara
+  --accent: #e5bb6c;  // dorado cálido: enlaces, botones activos
+  --border: #33513f;
+  --card-bg: #1c3628; // un punto más claro que --bg, para las "cajas"
+
+  // Generadas desde los $mapas de _tokens.scss: añadir un color nuevo en el mapa
+  // alcanza para que aparezca acá, sin tocar este archivo. --wrap-* ya no alimenta
+  // ninguna clase (el shortcode `wrap` no tiene presets, ver _tokens.scss) -- quedan
+  // solo como variables CSS disponibles para quien quiera usarlas por nombre:
+  // `{{</* wrap color="--wrap-pink" */>}}`. --admonition-* sí sigue alimentando
+  // clases en _shortcodes.scss, porque `admonition` conserva sus 4 tipos fijos.
+  //
+  // Un sitio que sobrescriba este archivo TIENE que conservar estos dos @each (o
+  // definir las variables a mano): sin --admonition-*, las cajas de `admonition`
+  // se quedan sin color de borde.
+  @each $name, $color in $wrap-colors {
+    --wrap-#{$name}: #{$color};
+  }
+  @each $name, $color in $admonition-colors {
+    --admonition-#{$name}: #{$color};
+  }
+
+  font-family: "Georgia", "Iowan Old Style", serif;
+}

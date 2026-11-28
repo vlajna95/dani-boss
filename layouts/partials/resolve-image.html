@@ -1,0 +1,73 @@
+{{- /*
+  Busca una imagen y, si se puede, la achica. Lo comparten la imagen destacada
+  (featured-image.html), las imágenes de Markdown (_markup/render-image.html) y
+  og:image, para que las tres sigan las mismas reglas que la imagen de `song`.
+
+  Recibe un dict:
+    page    - la página (obligatorio)
+    src     - la ruta tal como la escribió la autora (obligatorio)
+    width   - ancho máximo en píxeles. Default 1600: el doble de la columna de
+              texto (42rem), así se ve nítida también en pantallas retina.
+    format  - "webp" (default) o "jpg"; og:image pide "jpg" porque no todas las
+              apps de mensajería muestran bien una vista previa en WebP.
+    what    - cómo se llama la imagen en el WARN si no se encuentra.
+
+  Orden de búsqueda: URL completa > recurso del page bundle > assets/ (`images/...`)
+  > static/ (`/images/...`). Una ruta sin barra inicial se busca bajo images/.
+
+  Solo se pueden achicar las imágenes que Hugo ve como recursos: las del page
+  bundle y las de assets/. Lo que está en static/ Hugo lo copia tal cual -- por
+  eso un sitio que guarde sus ilustraciones en static/images/ y quiera que se
+  achiquen tiene que montar esa carpeta también en assets/images/ (ver el
+  [module] de Tetkino/hugo.toml). Sin el montaje, la imagen sale igual, solo que
+  con su tamaño original.
+
+  Devuelve un dict {url, permalink, width, height}, o nil si no la encuentra.
+*/ -}}
+{{- $page := .page -}}
+{{- $src := .src | default "" -}}
+{{- $maxW := .width | default 1600 -}}
+{{- $fmt := .format | default "webp" -}}
+{{- $what := .what | default "imagen" -}}
+{{- $out := dict -}}
+{{- with $src -}}
+  {{- $r := false -}}
+  {{- $url := "" -}}{{- $abs := "" -}}{{- $w := 0 -}}{{- $h := 0 -}}
+  {{- if or (hasPrefix $src "http://") (hasPrefix $src "https://") -}}
+    {{- $url = $src -}}{{- $abs = $src -}}
+  {{- else if and (not (hasPrefix $src "/")) ($page.Resources.Get $src) -}}
+    {{- $r = $page.Resources.Get $src -}}
+  {{- else -}}
+    {{- $p := cond (hasPrefix $src "/") $src (printf "/images/%s" $src) -}}
+    {{- with resources.Get (strings.TrimPrefix "/" $p) -}}
+      {{- $r = . -}}
+    {{- else -}}
+      {{- $f := printf "static%s" $p -}}
+      {{- if os.FileExists $f -}}
+        {{- $url = $p | relURL -}}{{- $abs = $p | absURL -}}
+        {{- if in (slice ".jpg" ".jpeg" ".png" ".gif" ".webp") (lower (path.Ext $p)) -}}
+          {{- with imageConfig $f -}}{{- $w = .Width -}}{{- $h = .Height -}}{{- end -}}
+        {{- end -}}
+      {{- else -}}
+        {{- $where := $page.RelPermalink -}}{{- with $page.File -}}{{- $where = .Path -}}{{- end -}}
+        {{- warnf "%s: imagen no encontrada %q en %s" $what $src $where -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $r -}}
+    {{- /* SVG y GIF (que puede ser animado) se dejan como están. */ -}}
+    {{- if and (eq .ResourceType "image") (not (in (slice "svg" "gif") .MediaType.SubType)) -}}
+      {{- $img := . -}}
+      {{- $target := cond (gt $img.Width $maxW) $maxW $img.Width -}}
+      {{- $img = $img.Resize (printf "%dx %s q80" $target $fmt) -}}
+      {{- $url = $img.RelPermalink -}}{{- $abs = $img.Permalink -}}
+      {{- $w = $img.Width -}}{{- $h = $img.Height -}}
+    {{- else -}}
+      {{- $url = .RelPermalink -}}{{- $abs = .Permalink -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $url -}}
+    {{- $out = dict "url" $url "permalink" $abs "width" $w "height" $h -}}
+  {{- end -}}
+{{- end -}}
+{{- return (cond (gt (len $out) 0) $out nil) -}}

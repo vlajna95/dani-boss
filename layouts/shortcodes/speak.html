@@ -1,0 +1,6 @@
+{{- $lang := .Get "lang" | default site.Language.Lang -}}
+{{- $voice := .Get "voice" | default "" -}}
+{{- $spoken := .Get "spoken" | default "" -}}
+{{- $id := printf "speakable-%d" .Ordinal -}}
+<button class="speakable__btn" type="button" data-target="{{ $id }}">&#128266;</button>
+<span id="{{ $id }}" class="speakable" tabindex="0" data-lang="{{ $lang }}" {{ with $voice }}data-voice="{{ . }}"{{ end }} {{ with $spoken }}data-text="{{ . }}"{{ end }}>{{ .Page.RenderString (dict "display" "inline") .Inner }}</span>

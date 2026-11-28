@@ -1,0 +1,12 @@
+{{ $url := .Permalink | urlize }}
+{{ $title := .Title | urlquery }}
+{{/* Grupo con nombre y no <nav>: los enlaces llevan a servicios de fuera, no
+     por el sitio, así que no van en la lista de regiones de navegación del
+     lector de pantalla. El texto visible "Compartir:" da nombre al grupo. */}}
+<div class="share-links" role="group" aria-labelledby="share-links-label">
+  <span class="share-links__label" id="share-links-label">{{ i18n "shareThisPost" }}:</span>
+  <a href="https://wa.me/?text={{ $title }}%20{{ $url }}" rel="nofollow noopener" target="_blank">WhatsApp</a>
+  <a href="https://twitter.com/intent/tweet?text={{ $title }}&amp;url={{ $url }}" rel="nofollow noopener" target="_blank">X / Twitter</a>
+  <a href="https://www.facebook.com/sharer/sharer.php?u={{ $url }}" rel="nofollow noopener" target="_blank">Facebook</a>
+  <a href="mailto:?subject={{ $title }}&amp;body={{ $url }}">{{ i18n "email" }}</a>
+</div>

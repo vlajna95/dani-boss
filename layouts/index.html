@@ -1,0 +1,34 @@
+{{ define "main" }}
+{{/* El único <h1> de la portada, traducido por idioma (`homeWelcome` en i18n/).
+     El contenido de _index.md no debe traer otro `# ...`. */}}
+<h1>{{ i18n "homeWelcome" (dict "SiteName" .Site.Title) }}</h1>
+<section class="home-intro">
+{{ .Content }}
+</section>
+
+{{/* "Seguir en WhatsApp": solo aparece si el idioma declara `whatsappChannel`
+     en hugo.toml -- ver layouts/partials/follow.html. */}}
+{{ partial "follow.html" . }}
+
+{{/* La portada ya no lista las secciones -- eso vive en la cabecera (ver
+     layouts/partials/header.html), como enlaces de primer nivel delante del
+     desplegable "Categorías". Acá solo van los últimos artículos, paginados
+     de verdad (antes era un "first 5" fijo sin paginador ni forma de ver
+     más) -- .Paginate usa `pagerSize` de [pagination] en hugo.toml y genera
+     /page/2/, /page/3/... automáticamente. */}}
+<section class="home-latest">
+<h2>{{ i18n "latestPosts" }}</h2>
+{{/* Títulos de artículo en <h3>: un nivel por debajo del <h2> de arriba, así la
+     lista forma parte del árbol de títulos de la página (WCAG 1.3.1 / 2.4.10). */}}
+{{ $paginator := .Paginate .Site.RegularPages.ByDate.Reverse }}
+<ul class="post-list">
+{{ range $paginator.Pages }}
+<li class="post-list__item">
+<h3 class="post-list__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+{{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>{{ end }}
+</li>
+{{ end }}
+</ul>
+{{ partial "pagination.html" . }}
+</section>
+{{ end }}

@@ -1,0 +1,17 @@
+{{- /* Las imágenes de Markdown, ![texto alternativo](archivo.jpg "título").
+       Se buscan con las mismas reglas que la de `song` y la imagen destacada
+       (ver partials/resolve-image.html): una ruta sin barra inicial se busca en
+       el page bundle y si no bajo images/, así que ![...](price/x.jpg) es
+       static/images/price/x.jpg. Salen achicadas cuando se puede y con ancho y
+       alto, para que el texto no salte al cargar. Se cargan de inmediato, SIN
+       loading=lazy, a propósito: en diferido, las ilustraciones de un cuento se
+       quedaban como huecos vacíos al llegar a ellas. Achicadas pesan poco (las
+       doce de "Чаробни јастук" suman ~3 MB), así que bajarlas todas de entrada
+       no es problema. Si no se encuentra, avisa con un WARN y deja la ruta tal
+       cual, como haría Markdown sin este hook. */ -}}
+{{- with partial "resolve-image.html" (dict "page" .Page "src" .Destination "what" "render-image") -}}
+<img class="post__figure" src="{{ .url }}" alt="{{ $.PlainText }}"{{ with $.Title }} title="{{ . }}"{{ end }} decoding="async"
+     {{- if .width }} width="{{ .width }}" height="{{ .height }}"{{ end }}>
+{{- else -}}
+<img class="post__figure" src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} decoding="async">
+{{- end -}}

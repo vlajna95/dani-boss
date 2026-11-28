@@ -1,0 +1,287 @@
+@use "tokens" as *;
+
+.share-links,
+.downloads {
+  margin: 1.5rem 0;
+  font-size: 0.9rem;
+
+  a {
+    @include target;
+    margin-right: 0.75rem;
+  }
+}
+.downloads__label {
+  font-weight: bold;
+  margin-bottom: 0.35rem;
+}
+
+// "Seguir en WhatsApp" de la portada (layouts/partials/follow.html). Una tarjeta
+// como las demás del sitio (mixin `card`), con el botón en --accent sobre --bg:
+// es el mismo par de colores que los enlaces, ya comprobado en contraste en la
+// _palette.scss de cada sitio. Sin el verde de WhatsApp a propósito -- el ícono
+// alcanza para reconocerlo, y el verde no pega con ninguna de las paletas.
+.follow {
+  @include card;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+
+  // La foto del canal (`whatsappChannelImage`), opcional. Redonda, como en
+  // WhatsApp, y con object-fit por si la imagen no es cuadrada. En el teléfono
+  // queda en la misma línea que el texto, y el botón baja a la siguiente.
+  &__avatar {
+    flex: none;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--border);
+    background: var(--bg);
+  }
+
+  &__lead {
+    margin: 0;
+    flex: 1 1 12rem;
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: bold;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+      filter: brightness(1.08);
+      text-decoration: underline;
+    }
+    // --fg y no el --accent del anillo global: sobre un botón --accent, un
+    // anillo del mismo color no se distinguiría del botón (WCAG 2.4.13).
+    &:focus-visible {
+      outline: 3px solid var(--fg);
+      outline-offset: 2px;
+    }
+  }
+
+  &__icon {
+    flex: none;
+  }
+}
+
+.post__tags,
+.post__categories {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  // Borde en --muted y no --border: es lo que dibuja la "píldora" como
+  // control, así que necesita >= 3:1 contra el fondo (WCAG 1.4.11).
+  a {
+    @include target;
+    text-decoration: none;
+    background: var(--card-bg);
+    border: 1px solid var(--muted);
+    border-radius: 1.375rem;
+    padding: 0 0.9rem;
+    font-size: 0.85rem;
+  }
+}
+
+.category-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+
+  a {
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    text-decoration: none;
+    color: inherit;
+    background: var(--card-bg);
+  }
+  h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.1rem;
+  }
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+}
+
+// Títulos de artículo en las listas: son <h2>/<h3> según dónde caiga la lista
+// en el árbol de títulos de la página (ver layouts/index.html, _default/list.html,
+// series/list.html, partials/related.html y partials/series-nav.html), pero se
+// ven todos igual, sin depender del nivel -- el nivel es estructura, no tamaño.
+.post-list__title,
+.series-index__title,
+.related-posts__title,
+.series-nav__title {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.4;
+
+  a {
+    @include target;
+    justify-content: flex-start;
+  }
+}
+
+.post-list {
+  list-style: none;
+  padding: 0;
+
+  &__item {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+
+    time {
+      display: block;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  }
+}
+
+.series-nav {
+  @include card;
+
+  // <h2>, con el aspecto de la etiqueta que era antes (un <p> en negrita).
+  &__label {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    font-weight: bold;
+  }
+  &__list {
+    margin: 0;
+    padding-left: 1.25rem;
+
+    li {
+      padding: 0.15rem 0;
+    }
+  }
+  // <h3> dentro de cada ítem: más chico y sin negrita que en las demás listas,
+  // porque esta va al pie de un artículo y no es el contenido principal.
+  &__title {
+    font-size: 1rem;
+    font-weight: normal;
+  }
+  li.is-current &__title {
+    color: var(--muted);
+    font-weight: bold;
+  }
+}
+
+.series-index {
+  &__intro {
+    color: var(--muted);
+    margin: 0 0 1.5rem;
+  }
+  &__list {
+    list-style: none;
+    padding: 0;
+  }
+  &__item {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+
+    p {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  }
+  &__num {
+    margin-right: 0.4rem;
+    color: var(--accent);
+    font-weight: bold;
+  }
+}
+
+.pagination {
+  margin: 2rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+
+  // Una sola línea siempre -- ni <ul>/<li> (no es una lista de enlaces
+  // distintos, es un único control compuesto) ni flex-wrap: en una pantalla
+  // angosta, en vez de partirse en varias líneas, el control entero se
+  // desplaza horizontalmente (scroll-x) manteniendo el orden y el tamaño de
+  // cada botón.
+  &__list {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  &__link {
+    display: inline-block;
+    flex-shrink: 0;
+    @include target;
+    padding: 0 0.55rem;
+    text-align: center;
+    text-decoration: none;
+    border-radius: $radius-md;
+    white-space: nowrap;
+  }
+  a.pagination__link:hover {
+    background: var(--card-bg);
+  }
+  // Página actual: texto plano, no es un <a> -- se distingue por color y
+  // peso, no por subrayado (que sugeriría que se puede volver a hacer clic).
+  &__link--current {
+    color: var(--accent);
+    font-weight: bold;
+  }
+  // Primera/anterior/siguiente/última sin destino (ya estás en el extremo):
+  // se quedan en su sitio como <span>, en --muted y sin cursor de enlace, en
+  // vez de desaparecer -- así el control no cambia de ancho ni de posición
+  // según la página en la que estés. Sin `opacity`: atenuadas bajaban a ~2.8:1,
+  // y --muted a secas ya se distingue del --accent de los enlaces activos
+  // manteniendo >= 7:1 (WCAG 1.4.6 AAA).
+  &__link--disabled {
+    color: var(--muted);
+    cursor: default;
+  }
+  &__ellipsis {
+    flex-shrink: 0;
+    padding: 0.25rem 0.3rem;
+    color: var(--muted);
+  }
+}
+
+.tag-cloud__list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  a {
+    @include target;
+  }
+}
+.tag-cloud__count {
+  color: var(--muted);
+  font-size: 0.75em;
+}

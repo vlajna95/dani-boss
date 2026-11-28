@@ -1,0 +1,20 @@
+{{- $q := .Get "q" -}}
+{{- $correct := .Get "correct" | default "1" -}}
+<div class="exercise exercise--question" data-correct="{{ $correct }}">
+  <p class="exercise__prompt">{{ $q }}</p>
+  <ul class="exercise__options">
+    {{ range $i := (seq 1 6) }}
+      {{ $opt := $.Get (printf "a%d" $i) }}
+      {{ if $opt }}
+      <li>
+        <label>
+          <input type="checkbox" class="exercise__option" value="{{ $i }}">
+          {{ $opt }}
+        </label>
+      </li>
+      {{ end }}
+    {{ end }}
+  </ul>
+  <button type="button" class="exercise__check">{{ i18n "checkAnswer" }}</button>
+  <p class="exercise__result" hidden></p>
+</div>

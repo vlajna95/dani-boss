@@ -1,0 +1,16 @@
+{{- $itemsRaw := .Get "items" -}}
+{{- $items := split $itemsRaw "|" -}}
+<div class="exercise exercise--ordering" data-order="{{ $itemsRaw }}">
+  <ol class="exercise__ordering-list">
+    {{ range $items }}
+    <li>
+      <span class="exercise__ordering-handle">↕</span>
+      <span>{{ . }}</span>
+      <button type="button" class="exercise__ordering-up" aria-label="{{ i18n "moveUp" }}">↑</button>
+      <button type="button" class="exercise__ordering-down" aria-label="{{ i18n "moveDown" }}">↓</button>
+    </li>
+    {{ end }}
+  </ol>
+  <button type="button" class="exercise__check">{{ i18n "checkAnswer" }}</button>
+  <p class="exercise__result" hidden></p>
+</div>

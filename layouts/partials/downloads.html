@@ -1,0 +1,26 @@
+{{/*
+  Enlaces de descarga al pie del artículo. Los archivos los genera tools/mdexport
+  ANTES del build (ver build.sh), dejándolos en static/downloads/<idioma>/<sección>/<slug>.{pdf,epub}
+  — Hugo simplemente los copia de static/ a public/ como cualquier otro archivo estático.
+  Si mdexport todavía no corrió para este post, no se muestra nada (no rompe el build).
+*/}}
+{{/* .File.BaseFileName conserva el sufijo de idioma ("post.es" para post.es.md) -- lo
+     sacamos para que coincida con el slug que usa tools/mdexport/main.go (langAndSlug). */}}
+{{ $stem := .File.BaseFileName }}
+{{ $langSuffix := printf ".%s" .Lang }}
+{{ if strings.HasSuffix $stem $langSuffix }}{{ $stem = strings.TrimSuffix $langSuffix $stem }}{{ end }}
+{{ $base := printf "downloads/%s/%s/%s" .Lang .Section $stem }}
+{{ $pdfPath := printf "static/%s.pdf" $base }}
+{{ $epubPath := printf "static/%s.epub" $base }}
+{{ $hasPdf := os.FileExists $pdfPath }}
+{{ $hasEpub := os.FileExists $epubPath }}
+{{ if or $hasPdf $hasEpub }}
+<aside class="downloads">
+  <p class="downloads__label">{{ i18n "downloadThisPost" }}</p>
+  <ul>
+    {{/* Los archivos estáticos no llevan prefijo de idioma en la URL (Hugo los copia tal cual a la raíz de public/) */}}
+    {{ if $hasPdf }}<li><a href="{{ printf "/%s.pdf" $base | relURL }}">PDF</a></li>{{ end }}
+    {{ if $hasEpub }}<li><a href="{{ printf "/%s.epub" $base | relURL }}">EPUB</a></li>{{ end }}
+  </ul>
+</aside>
+{{ end }}

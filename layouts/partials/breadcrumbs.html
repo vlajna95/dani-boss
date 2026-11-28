@@ -1,0 +1,11 @@
+{{ $ancestors := .Ancestors.Reverse }}
+{{ if gt (len $ancestors) 0 }}
+<nav class="breadcrumbs" aria-label="{{ i18n "breadcrumbsNav" }}">
+  <ol>
+    {{ range $ancestors }}
+    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+    {{ end }}
+    <li aria-current="page">{{ .Title }}</li>
+  </ol>
+</nav>
+{{ end }}

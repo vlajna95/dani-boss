@@ -1,0 +1,18 @@
+{{- /*
+  Recibe un string de color (el `.` de este partial) y devuelve el valor CSS final
+  para usar en un `style="..."`:
+    - si empieza con "--" (una variable CSS propia, sin envolver): la envuelve en
+      var(...)
+    - cualquier otra cosa (var(--x) ya escrito a mano, un nombre de color, un hex,
+      rgb()/hsl()...) se devuelve tal cual, sin tocar
+
+  Uso: {{ partial "resolve-css-color.html" $valor }}
+  Lo usa layouts/shortcodes/wrap.html para sus dos parámetros (color y bg); pensado
+  para que cualquier shortcode nuevo que reciba un color por parámetro lo reutilice
+  en vez de reescribir la misma lógica.
+*/ -}}
+{{- if strings.HasPrefix . "--" -}}
+  {{- printf "var(%s)" . -}}
+{{- else -}}
+  {{- . -}}
+{{- end -}}

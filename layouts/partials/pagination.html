@@ -1,0 +1,49 @@
+{{/* Paginador genérico -- reutilizable desde cualquier plantilla que ya haya
+     llamado a `.Paginate` sobre su colección de páginas (layouts/index.html,
+     layouts/_default/list.html). `.Paginator` sin argumentos no vuelve a
+     paginar nada: devuelve la misma instancia que `.Paginate` creó y cacheó
+     para esta página -- por eso este partial no necesita que le pasen la
+     colección, solo el contexto de página (`.`). Si TotalPages es 1 (todo
+     entra en una sola página), no imprime nada.
+
+     Estructura: primera, anterior, una ventana de páginas numeradas (la
+     actual y hasta dos antes/dos después), "…" cuando la ventana no llega a
+     un extremo, siguiente, última -- todo en una sola línea (ver
+     .pagination__list en assets/css/_lists.scss). Los controles son
+     elementos en línea (<a>/<span>) sueltos dentro de un <div>, sin
+     <ul>/<li>: no son una lista de navegación por enlaces distintos, son un
+     único control compuesto, así que no hace falta la semántica de lista.
+     La página actual sale como texto plano (no enlace); primera/anterior/
+     siguiente/última salen igual cuando no hay a dónde ir, pero como <span>
+     deshabilitado en vez de desaparecer -- así el control no "salta" de
+     sitio según la página en la que estés. `.Pagers` (a diferencia de
+     `.Prev`/`.Next`) da acceso al Pager de *cualquier* página por índice --
+     de ahí sale el enlace directo a la primera, a la última y a cada número
+     de la ventana. */}}
+{{ $pag := .Paginator }}
+{{ if gt $pag.TotalPages 1 }}
+{{ $cur := $pag.PageNumber }}
+{{ $total := $pag.TotalPages }}
+{{ $winStart := sub $cur 2 }}
+{{ if lt $winStart 1 }}{{ $winStart = 1 }}{{ end }}
+{{ $winEnd := add $cur 2 }}
+{{ if gt $winEnd $total }}{{ $winEnd = $total }}{{ end }}
+<nav class="pagination" aria-label="{{ i18n "paginationNav" }}">
+  <div class="pagination__list">
+    {{ if $pag.HasPrev }}<a href="{{ (index $pag.Pagers 0).URL }}" class="pagination__link" rel="first">{{ i18n "firstPage" }}</a>
+    {{ else }}<span class="pagination__link pagination__link--disabled" aria-disabled="true">{{ i18n "firstPage" }}</span>{{ end }}
+    {{ if $pag.HasPrev }}<a href="{{ $pag.Prev.URL }}" class="pagination__link" rel="prev">{{ i18n "previousPage" }}</a>
+    {{ else }}<span class="pagination__link pagination__link--disabled" aria-disabled="true">{{ i18n "previousPage" }}</span>{{ end }}
+    {{ if gt $winStart 1 }}<span class="pagination__ellipsis" aria-hidden="true">…</span>{{ end }}
+    {{ range $n := seq $winStart $winEnd }}
+    {{ if eq $n $cur }}<span class="pagination__link pagination__link--current" aria-current="page">{{ $n }}</span>
+    {{ else }}<a href="{{ (index $pag.Pagers (sub $n 1)).URL }}" class="pagination__link">{{ $n }}</a>{{ end }}
+    {{ end }}
+    {{ if lt $winEnd $total }}<span class="pagination__ellipsis" aria-hidden="true">…</span>{{ end }}
+    {{ if $pag.HasNext }}<a href="{{ $pag.Next.URL }}" class="pagination__link" rel="next">{{ i18n "nextPage" }}</a>
+    {{ else }}<span class="pagination__link pagination__link--disabled" aria-disabled="true">{{ i18n "nextPage" }}</span>{{ end }}
+    {{ if $pag.HasNext }}<a href="{{ (index $pag.Pagers (sub $total 1)).URL }}" class="pagination__link" rel="last">{{ i18n "lastPage" }}</a>
+    {{ else }}<span class="pagination__link pagination__link--disabled" aria-disabled="true">{{ i18n "lastPage" }}</span>{{ end }}
+  </div>
+</nav>
+{{ end }}

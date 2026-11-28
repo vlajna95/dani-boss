@@ -1,0 +1,57 @@
+{{ define "main" }}
+<section class="section-list">
+{{ partial "breadcrumbs.html" . }}
+
+<header class="section-list__header">
+<h1>{{ .Title }}</h1>
+{{ with .Content }}<div class="section-list__intro">{{ . }}</div>{{ end }}
+</header>
+
+{{/* Subcategorías directas (si las hay): tarjetas de navegación, igual que
+     el grid de la portada -- ver layouts/index.html. Solo sirven para
+     entrar a la subcategoría; los artículos en sí se listan siempre más
+     abajo vía RegularPagesRecursive, así que una categoría con
+     subcategorías no se queda mostrando solo esas tarjetas. */}}
+{{ with .Sections.ByWeight }}
+<ul class="category-grid">
+{{ range . }}
+<li>
+<a href="{{ .RelPermalink }}">
+<h2>{{ .Title }}</h2>
+<p>{{ .Description }}</p>
+</a>
+</li>
+{{ end }}
+</ul>
+{{ end }}
+
+{{/* Todos los artículos (páginas hoja) de esta sección, a cualquier
+     profundidad -- RegularPagesRecursive baja por las subcategorías, así
+     que una categoría con subcategorías (p. ej. "Descobrint destinacions")
+     lista aquí igualmente cada artículo real, no solo los enlaces a sus
+     subcategorías de arriba. Para una sección sin subcategorías (o para
+     una subcategoría en sí) esto equivale a los RegularPages de siempre.
+     Mismo método en una página de término (Kind "term", p. ej.
+     /categories/vino/): ahí no hay subcategorías que recorrer, así que
+     RegularPagesRecursive equivale directamente a las páginas con ese
+     término. */}}
+{{ $pages := .RegularPagesRecursive.ByDate.Reverse }}
+{{ if $pages }}
+{{ $paginator := .Paginate $pages }}
+{{/* Títulos de artículo en <h2>: un nivel por debajo del <h1> de la página, al
+     mismo nivel que las tarjetas de subcategoría de arriba (WCAG 1.3.1). */}}
+<ul class="post-list">
+{{ range $paginator.Pages }}
+<li class="post-list__item">
+<h2 class="post-list__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+{{ if .Description }}<p>{{ .Description }}</p>{{ end }}
+{{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>{{ end }}
+</li>
+{{ end }}
+</ul>
+{{ partial "pagination.html" . }}
+{{ else if not .Sections }}
+<p class="post-list__empty">{{ i18n "noPostsYet" }}</p>
+{{ end }}
+</section>
+{{ end }}

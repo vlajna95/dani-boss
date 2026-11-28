@@ -1,0 +1,25 @@
+{{- /*
+  Imagen destacada de un artículo, opcional: `image` en el frontmatter.
+
+    image      - el nombre del archivo. Se busca con las mismas reglas que la
+                 imagen del shortcode `song` y las imágenes de Markdown (ver
+                 resolve-image.html): recurso del page bundle, si no bajo images/
+                 (assets/ o static/); también vale una ruta absoluta del sitio
+                 ("/images/x.jpg") o una URL completa. Si no se encuentra, avisa
+                 con un WARN y el artículo sale sin imagen -- nunca rompe el build.
+    image_alt  - texto alternativo. Default vacío (decorativa): casi siempre la
+                 ilustración acompaña al título y no dice nada que él no diga.
+
+  Devuelve un dict {url, permalink, width, height, alt, og}, o nil si no hay
+  imagen; `og` es la URL absoluta de una versión en JPG para og:image. Lo usan
+  single.html (la cabecera del artículo) y head.html (og:image), así las dos
+  cosas no pueden quedar desincronizadas.
+*/ -}}
+{{- $out := false -}}
+{{- with .Params.image -}}
+  {{- with partial "resolve-image.html" (dict "page" $ "src" . "what" "image") -}}
+    {{- $og := partial "resolve-image.html" (dict "page" $ "src" $.Params.image "width" 1200 "format" "jpg") -}}
+    {{- $out = merge . (dict "alt" ($.Params.image_alt | default "") "og" $og.permalink) -}}
+  {{- end -}}
+{{- end -}}
+{{- return (cond (not $out) nil $out) -}}

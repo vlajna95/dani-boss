@@ -1,0 +1,17 @@
+{{- $pairsRaw := .Get "pairs" -}}
+{{- $pairs := split $pairsRaw "|" -}}
+<div class="exercise exercise--matching" data-pairs="{{ $pairsRaw }}">
+  <ul class="exercise__matching-list">
+    {{ range $i, $pair := $pairs }}
+      {{ $lr := split $pair ":" }}
+      <li class="exercise__matching-row" data-left="{{ index $lr 0 }}">
+        <span class="exercise__matching-left">{{ index $lr 0 }}</span>
+        <select class="exercise__matching-select">
+          <option value="">…</option>
+        </select>
+      </li>
+    {{ end }}
+  </ul>
+  <button type="button" class="exercise__check">{{ i18n "checkAnswer" }}</button>
+  <p class="exercise__result" hidden></p>
+</div>

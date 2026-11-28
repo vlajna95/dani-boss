@@ -1,0 +1,18 @@
+{{ define "main" }}
+<section class="tag-cloud">
+<h1>{{ .Title }}</h1>
+{{ $terms := .Data.Terms.ByCount.Reverse }}
+{{ $max := 1 }}
+{{ range $terms }}{{ if gt .Count $max }}{{ $max = .Count }}{{ end }}{{ end }}
+<ul class="tag-cloud__list">
+{{ range $terms }}
+{{ $size := div (mul .Count 100) $max }}
+<li>
+<a href="{{ .Page.RelPermalink }}" style="font-size: {{ add 80 (div $size 2) }}%">
+{{ .Page.Title }} <span class="tag-cloud__count">({{ .Count }})</span>
+</a>
+</li>
+{{ end }}
+</ul>
+</section>
+{{ end }}

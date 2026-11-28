@@ -1,0 +1,10 @@
+{{- $text := .Get "text" -}}
+{{- $answers := .Get "answers" -}}
+{{- $parts := split $text "___" -}}
+<div class="exercise exercise--cloze" data-answers="{{ $answers }}">
+  <p class="exercise__prompt">
+    {{ range $i, $part := $parts }}{{ $part }}{{ if lt (add $i 1) (len $parts) }}<input type="text" class="exercise__blank" size="12">{{ end }}{{ end }}
+  </p>
+  <button type="button" class="exercise__check">{{ i18n "checkAnswer" }}</button>
+  <p class="exercise__result" hidden></p>
+</div>

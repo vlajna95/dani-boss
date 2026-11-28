@@ -1,0 +1,11 @@
+{{ $toc := .TableOfContents }}
+{{ if gt (len $toc) 40 }}
+{{/* Hugo genera el <nav id="TableOfContents"> sin nombre; se lo da el título
+     visible vía aria-labelledby, para que en la lista de regiones del lector de
+     pantalla no quede como una navegación anónima más. <div> y no <aside>: un
+     <aside> sumaría una región "complementaria" sin nombre alrededor del <nav>. */}}
+<div class="toc">
+  <p class="toc__title" id="toc-title">{{ i18n "tableOfContents" }}</p>
+  {{ replace $toc `<nav id="TableOfContents">` `<nav id="TableOfContents" aria-labelledby="toc-title">` | safeHTML }}
+</div>
+{{ end }}

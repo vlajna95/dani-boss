@@ -1,0 +1,38 @@
+{{- /*
+  Dos parámetros, `color` (texto) y `bg` (fondo), cada uno independiente del otro --
+  se puede usar solo uno de los dos, o los dos juntos. Ninguno tiene presets con
+  nombre: los dos aceptan exactamente lo mismo, resuelto por resolve-css-color.html:
+
+  1. Una variable CSS propia: "--mi-acento" o "var(--mi-acento)", da igual con o sin
+     envolver -- se aplica como var(--mi-acento). El theme expone --wrap-pink/
+     --wrap-green/--wrap-turquoise/--wrap-violet (ver assets/css/_tokens.scss) como
+     atajo con contraste ya comprobado contra el fondo oscuro del sitio -- son solo
+     variables más, ningún tratamiento especial: `color="--wrap-green"`.
+  2. Cualquier valor de color CSS real, tal cual: "#ffb3a3", "peachpuff",
+     "rgb(255 179 163)"...
+
+  Contraste: la familia apunta a WCAG 2.2 AAA, así que el texto tiene que dar
+  >= 7:1 contra su fondo -- contra --bg Y --card-bg del sitio si no se pasa `bg`,
+  o contra ese `bg` si se pasa. Este shortcode no puede comprobarlo (no conoce la
+  paleta en tiempo de build): un color libre lo comprueba quien lo escribe. Las
+  variables --wrap-* y --admonition-* ya pasan en todas las paletas.
+
+  Ver README.md (raíz del repo) para la guía completa de parámetros con ejemplos.
+
+  color se puede pasar también posicional (sin nombre), para el caso más común de
+  "solo quiero un color de texto": {{< wrap "peachpuff" >}}...{{< /wrap >}}
+*/ -}}
+{{- $color := .Get "color" | default (.Get 0) -}}
+{{- $bg := .Get "bg" -}}
+{{- $decls := slice -}}
+{{- with $color -}}
+  {{- $decls = $decls | append (printf "color: %s" (partial "resolve-css-color.html" .)) -}}
+{{- end -}}
+{{- with $bg -}}
+  {{- $decls = $decls | append (printf "background-color: %s" (partial "resolve-css-color.html" .)) -}}
+  {{- /* Sin esto, un fondo pegado directo al texto se ve mal -- ver _shortcodes.scss */ -}}
+  {{- $decls = $decls | append "padding: 0.05em 0.3em" -}}
+  {{- $decls = $decls | append "border-radius: 0.2em" -}}
+{{- end -}}
+{{- $style := delimit $decls "; " -}}
+<span class="wrap"{{ with $style }} style="{{ printf "%s;" . | safeCSS }}"{{ end }}>{{ .Page.RenderString (dict "display" "inline") .Inner }}</span>

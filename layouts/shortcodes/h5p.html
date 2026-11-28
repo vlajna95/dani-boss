@@ -1,0 +1,24 @@
+{{- /*
+  Contenedor real de H5P, inicializado por assets/js/h5p-init.js con h5p-standalone
+  (bundle vendorizado en static/h5p/assets/, copiado tal cual desde DaniLoquium).
+  A diferencia del loadH5P() huérfano de DaniLoquium -- definido pero nunca llamado --
+  acá el JS SÍ recorre .h5p-embed y llama a new H5PStandalone.H5P(el, options).
+
+  Parámetros:
+    id    - identificador único del contenido (para el contenedor y el path)
+    path  - carpeta bajo static/h5p/content/<path>/ que debe tener un h5p.json real
+    title - título accesible / mostrado en el placeholder si todavía no hay contenido
+*/ -}}
+{{- $id := .Get "id" | default (printf "h5p-%d" .Ordinal) -}}
+{{- $path := .Get "path" -}}
+{{- $title := .Get "title" | default (i18n "interactiveContent") -}}
+{{- $jsonFile := printf "static/h5p/content/%s/h5p.json" $path -}}
+{{- $hasContent := and (ne $path "") (os.FileExists $jsonFile) -}}
+{{- if $hasContent -}}
+  {{- .Page.Store.Set "hasH5P" true -}}
+<div class="h5p-embed" id="h5p-{{ $id }}" data-h5p-json-path="/h5p/content/{{ $path }}" data-h5p-title="{{ $title }}"></div>
+{{- else -}}
+<div class="exercise exercise--h5p">
+  <p class="exercise__h5p-placeholder">🧩 {{ $title }} — {{ i18n "h5pNotConfigured" }}{{ with $path }} ({{ . }}){{ end }}</p>
+</div>
+{{- end -}}

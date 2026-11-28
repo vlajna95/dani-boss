@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="{{ .Site.Language.Lang }}" class="no-js">
+{{ partial "head.html" . }}
+<body>
+{{/* Primer elemento enfocable de la página (WCAG 2.4.1): salta la cabecera y el
+     menú. Estilos en .skip-link, assets/css/_base.scss. */}}
+<a class="skip-link" href="#site-main">{{ i18n "skipToContent" }}</a>
+{{ partial "header.html" . }}
+<main id="site-main" class="site-main">
+{{ block "main" . }}{{ end }}
+</main>
+{{ partial "footer.html" . }}
+{{ $speakableTpl := resources.Get "js/speakable.template.js" }}
+{{ $speakable := $speakableTpl | resources.ExecuteAsTemplate "js/speakable.js" . | fingerprint }}
+{{ $exercises := resources.Get "js/exercises.js" | fingerprint }}
+{{ $tabs := resources.Get "js/tabs.js" | fingerprint }}
+{{ $navDropdown := resources.Get "js/nav-dropdown.js" | fingerprint }}
+<script src="{{ $speakable.RelPermalink }}" defer></script>
+<script src="{{ $exercises.RelPermalink }}" defer></script>
+<script src="{{ $tabs.RelPermalink }}" defer></script>
+<script src="{{ $navDropdown.RelPermalink }}" defer></script>
+{{ if .Store.Get "hasH5P" }}
+{{ $h5pInit := resources.Get "js/h5p-init.js" | fingerprint }}
+<script src="{{ "h5p/assets/main.bundle.js" | relURL }}"></script>
+<script src="{{ $h5pInit.RelPermalink }}" defer></script>
+{{ end }}
+{{/* Able Player: solo en las páginas que efectivamente usan el shortcode `song`
+     (que pone "hasAblePlayer" en el Store de la página), igual que H5P -- son
+     ~490 KB entre jQuery, el bundle y la hoja de estilos, no algo que valga la
+     pena cargar en un artículo sin audio.
+
+     Van acá abajo y no en el <head> por una razón concreta: el Store de la
+     página lo llena el shortcode, o sea recién cuando se renderiza .Content, que
+     pasa DESPUÉS de que head.html se haya ejecutado. Para la hoja de estilos de
+     Able Player no es un problema: el reproductor no existe en el HTML (es un
+     <audio> pelado hasta que el JS lo transforma), así que no hay ningún
+     parpadeo de "controles sin estilo" que evitar.
+
+     El orden importa: jQuery -- que Able Player 5 sigue esperando como global,
+     no lo trae adentro -- después el bundle, y al final el parche del idioma
+     serbio (ver assets/js/ableplayer-init.js). Los tres con `defer`, que
+     garantiza ese orden y que los tres terminen antes de DOMContentLoaded, que
+     es cuando Able Player busca los <audio data-able-player> de la página. */}}
+{{ if .Store.Get "hasAblePlayer" }}
+{{ $apCSS := resources.Get "vendor/ableplayer/ableplayer.min.css" | fingerprint }}
+{{ $jquery := resources.Get "vendor/ableplayer/jquery.min.js" | fingerprint }}
+{{ $ablePlayer := resources.Get "vendor/ableplayer/ableplayer.min.js" | fingerprint }}
+{{ $apInit := resources.Get "js/ableplayer-init.js" | fingerprint }}
+<link rel="stylesheet" href="{{ $apCSS.RelPermalink }}">
+<script src="{{ $jquery.RelPermalink }}" defer></script>
+<script src="{{ $ablePlayer.RelPermalink }}" defer></script>
+<script src="{{ $apInit.RelPermalink }}" defer></script>
+{{ end }}
+</body>
+</html>

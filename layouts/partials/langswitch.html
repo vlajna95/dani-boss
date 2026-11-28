@@ -1,0 +1,22 @@
+{{ if gt (len hugo.Sites) 1 }}
+{{ $current := . }}
+{{ $translations := .AllTranslations.ByLanguage }}
+<nav class="lang-switch" aria-label="{{ i18n "languageSwitcher" }}">
+  {{ range sort hugo.Sites "Language.Weight" }}
+    {{ $langSite := . }}
+    {{ $match := false }}
+    {{ range $translations }}
+      {{ if eq .Language.Lang $langSite.Language.Lang }}{{ $match = . }}{{ end }}
+    {{ end }}
+    {{ if $match }}
+      {{ if eq $langSite.Language.Lang $current.Language.Lang }}
+        <span class="lang-switch__current" lang="{{ $langSite.Language.Lang }}" aria-current="true">{{ $langSite.Language.Label }}</span>
+      {{ else }}
+        <a href="{{ $match.Permalink }}" lang="{{ $langSite.Language.Lang }}" hreflang="{{ $langSite.Language.Lang }}">{{ $langSite.Language.Label }}</a>
+      {{ end }}
+    {{ else if ne $langSite.Language.Lang $current.Language.Lang }}
+      <a class="lang-switch__unavailable" href="{{ $langSite.Home.Permalink }}">{{ $langSite.Language.Label }} ({{ i18n "notTranslated" }})</a>
+    {{ end }}
+  {{ end }}
+</nav>
+{{ end }}
